@@ -29,10 +29,12 @@ describe('perfilPermitido', () => {
 })
 
 describe('contas de demonstração', () => {
-  it('existe uma conta para cada perfil', () => {
-    expect(contasDemo.map((c) => c.perfil).sort()).toEqual(
+  it('existe uma conta para cada perfil, mais uma de primeiro acesso', () => {
+    const regulares = contasDemo.filter((c) => !c.trocarSenha)
+    expect(regulares.map((c) => c.perfil).sort()).toEqual(
       ['Administrador', 'Colaborador', 'Coordenador', 'Visitante'],
     )
+    expect(contasDemo.filter((c) => c.trocarSenha)).toHaveLength(1)
   })
 
   it('autentica com e-mail (sem diferenciar caixa) e senha demo', () => {

@@ -58,6 +58,9 @@ describe('AppLayout', () => {
     const { wrapper, router, auth } = await montar()
     await wrapper.find('[data-testid="sair"]').trigger('click')
     await flushPromises()
+    expect(auth.isAuthenticated).toBe(true) // ainda pede confirmação
+    await wrapper.find('[data-testid="confirmar-sair"]').trigger('click')
+    await flushPromises()
     expect(auth.isAuthenticated).toBe(false)
     expect(router.currentRoute.value.name).toBe('login')
   })

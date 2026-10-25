@@ -84,7 +84,20 @@ function fecharDropdowns(event) {
 onMounted(() => document.addEventListener('click', fecharDropdowns))
 onBeforeUnmount(() => document.removeEventListener('click', fecharDropdowns))
 
+const confirmandoSaida = ref(false)
+
+function pedirSaida() {
+  dropdownAberto.value = null
+  confirmandoSaida.value = true
+}
+
+function irPara(caminho) {
+  dropdownAberto.value = null
+  router.push(caminho)
+}
+
 function sair() {
+  confirmandoSaida.value = false
   auth.logout()
   router.push('/login')
 }
@@ -177,8 +190,26 @@ function sair() {
                   <div class="user-avatar-lg">{{ iniciais }}</div>
                   <div class="user-info">
                     <div class="user-name" :title="nome" data-testid="usuario-logado">{{ nome }}</div>
+                    <div v-if="auth.perfil" class="user-sub" data-testid="usuario-perfil">{{ auth.perfil }}</div>
                   </div>
                 </div>
+
+                <div class="dropdown-divider"></div>
+
+                <button class="dropdown-item" data-testid="ir-perfil" @click="irPara('/perfil')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                  Meu perfil
+                </button>
+                <button class="dropdown-item" data-testid="ir-alterar-senha" @click="irPara('/alterar-senha')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="3" y="11" width="18" height="10" rx="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                  </svg>
+                  Alterar senha
+                </button>
 
                 <div class="dropdown-divider"></div>
 
@@ -194,7 +225,7 @@ function sair() {
 
                 <div class="dropdown-divider"></div>
 
-                <button class="dropdown-item" data-testid="sair" @click="sair">
+                <button class="dropdown-item" data-testid="sair" @click="pedirSaida">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
                     <polyline points="16 17 21 12 16 7" />
@@ -210,6 +241,18 @@ function sair() {
         <main class="mbx-main-card">
           <RouterView />
         </main>
+      </div>
+    </div>
+
+    <!-- Confirmação de logout -->
+    <div v-if="confirmandoSaida" class="fixed inset-0 z-[2000] flex items-center justify-center p-4 bg-black/60" data-testid="modal-sair" @click.self="confirmandoSaida = false">
+      <div class="w-full max-w-sm bg-panel border border-line rounded-2xl p-6" role="dialog" aria-modal="true" aria-labelledby="modal-sair-titulo">
+        <h2 id="modal-sair-titulo" class="font-semibold text-fg text-lg">Sair do NexMeet?</h2>
+        <p class="text-sm text-muted mt-2">Você precisará entrar novamente para continuar.</p>
+        <div class="flex justify-end gap-3 mt-6">
+          <button type="button" class="text-sm font-medium text-muted hover:text-fg px-4 py-2" data-testid="cancelar-sair" @click="confirmandoSaida = false">Cancelar</button>
+          <button type="button" class="bg-primary hover:bg-primary/90 text-white text-sm font-semibold rounded-lg px-4 py-2" data-testid="confirmar-sair" @click="sair">Sair</button>
+        </div>
       </div>
     </div>
   </div>

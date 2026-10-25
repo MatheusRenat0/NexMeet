@@ -109,7 +109,7 @@ async function handleSubmit() {
               />
               Lembrar de mim
             </label>
-            <a href="#" class="font-medium text-secondary hover:text-secondary/80 transition-colors">Esqueci a senha</a>
+            <a href="/recuperar-senha" class="font-medium text-secondary hover:text-secondary/80 transition-colors" data-testid="esqueci-senha" @click.prevent="router.push('/recuperar-senha')">Esqueci a senha</a>
           </div>
 
           <!-- Alerta de Erro -->

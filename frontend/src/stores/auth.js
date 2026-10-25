@@ -29,6 +29,8 @@ export const useAuthStore = defineStore('auth', {
       email: user.email || null,
       nome: user.nome || null,
       perfil: user.perfil || null,
+      // true: a senha atual é temporária e precisa ser trocada antes de usar o sistema.
+      trocarSenha: !!user.trocarSenha,
     }
   },
 
@@ -37,6 +39,14 @@ export const useAuthStore = defineStore('auth', {
   },
 
   actions: {
+    _persistirUsuario() {
+      const storage = localStorage.getItem(STORAGE_KEY) ? localStorage : sessionStorage
+      storage.setItem(
+        USER_KEY,
+        JSON.stringify({ email: this.email, nome: this.nome, perfil: this.perfil, trocarSenha: this.trocarSenha }),
+      )
+    },
+
     /**
      * @param {string} email
      * @param {string} senha
@@ -50,17 +60,25 @@ export const useAuthStore = defineStore('auth', {
         this.email = demo.email
         this.nome = demo.nome
         this.perfil = demo.perfil
+        this.trocarSenha = !!demo.trocarSenha
       } else {
         const response = await axios.post(`${API_URL}/auth/login`, { email, senha })
         this.token = response.data.access_token
         this.email = email
         this.nome = null
         this.perfil = response.data.perfil || PERFIL_PADRAO_API
+        this.trocarSenha = !!response.data.must_change_password
       }
 
       const storage = lembrarDeMim ? localStorage : sessionStorage
       storage.setItem(STORAGE_KEY, this.token)
-      storage.setItem(USER_KEY, JSON.stringify({ email: this.email, nome: this.nome, perfil: this.perfil }))
+      this._persistirUsuario()
+    },
+
+    /** Chamado após trocar a senha com sucesso: libera o uso normal do sistema. */
+    senhaAlterada() {
+      this.trocarSenha = false
+      this._persistirUsuario()
     },
 
     logout() {
@@ -68,6 +86,7 @@ export const useAuthStore = defineStore('auth', {
       this.email = null
       this.nome = null
       this.perfil = null
+      this.trocarSenha = false
       for (const key of [STORAGE_KEY, USER_KEY]) {
         localStorage.removeItem(key)
         sessionStorage.removeItem(key)
