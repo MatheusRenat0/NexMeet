@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises, RouterLinkStub } from '@vue/test-utils'
 import NovoUsuarioView from './NovoUsuarioView.vue'
+import { createPinia } from 'pinia'
 import SelectField from '../components/SelectField.vue'
 import { usuariosService } from '../services'
 
@@ -11,7 +12,7 @@ vi.mock('vue-router', () => ({
 }))
 
 async function montar() {
-  const w = mount(NovoUsuarioView, { global: { stubs: { RouterLink: RouterLinkStub } } })
+  const w = mount(NovoUsuarioView, { global: { plugins: [createPinia()], stubs: { RouterLink: RouterLinkStub } } })
   await flushPromises()
   return w
 }

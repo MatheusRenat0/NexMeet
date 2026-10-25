@@ -2,7 +2,10 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { usuariosService } from '../services'
+import { useAuthStore } from '../stores/auth'
 import { PERFIS } from '../services/mockUsuarios'
+
+const auth = useAuthStore()
 
 const TAMANHO_PAGINA = 5
 
@@ -41,7 +44,7 @@ const iniciais = (nome) =>
     .join('')
 
 async function confirmar() {
-  const atualizado = await usuariosService.alterarStatus(alvo.value.id)
+  const atualizado = await usuariosService.alterarStatus(alvo.value.id, auth.nome || auth.email)
   const i = usuarios.value.findIndex((u) => u.id === atualizado.id)
   usuarios.value[i] = atualizado
   alvo.value = null
@@ -119,6 +122,15 @@ const entrada =
               </span>
             </td>
             <td class="px-5 py-3 text-right">
+              <div class="inline-flex items-center gap-2">
+                <RouterLink
+                  :to="`/usuarios/${u.id}/editar`"
+                  class="text-xs font-medium px-3 py-1.5 rounded-lg border border-line text-muted hover:text-fg hover:bg-panel transition-colors"
+                  :aria-label="`Editar ${u.nome}`"
+                  data-testid="editar"
+                >
+                  Editar
+                </RouterLink>
               <button
                 class="text-xs font-medium px-3 py-1.5 rounded-lg border border-line text-muted hover:text-fg hover:bg-panel transition-colors"
                 :aria-label="`${u.ativo ? 'Inativar' : 'Ativar'} ${u.nome}`"
@@ -127,6 +139,7 @@ const entrada =
               >
                 {{ u.ativo ? 'Inativar' : 'Ativar' }}
               </button>
+              </div>
             </td>
           </tr>
         </tbody>

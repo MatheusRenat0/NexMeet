@@ -3,10 +3,12 @@ import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { useRouter, RouterLink } from 'vue-router'
 import SelectField from '../components/SelectField.vue'
 import { usuariosService } from '../services'
+import { useAuthStore } from '../stores/auth'
 import { validarUsuario, SENHA_MINIMA } from '../services/usuarios'
 import { PERFIS } from '../services/mockUsuarios'
 
 const router = useRouter()
+const auth = useAuthStore()
 
 const usuarios = ref([])
 const form = reactive({ nome: '', email: '', perfil: '', senha: '', confirmarSenha: '' })
@@ -43,7 +45,7 @@ async function enviar() {
 
   salvando.value = true
   try {
-    await usuariosService.criar({ ...form })
+    await usuariosService.criar({ ...form }, auth.nome || auth.email)
     router.push('/usuarios')
   } catch (e) {
     erros.value = e.erros ?? { geral: 'Não foi possível cadastrar o usuário.' }

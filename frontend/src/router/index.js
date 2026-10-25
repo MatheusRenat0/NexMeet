@@ -11,6 +11,7 @@ import CalendarioView from '../views/CalendarioView.vue'
 import NovaReservaView from '../views/NovaReservaView.vue'
 import UsuariosView from '../views/UsuariosView.vue'
 import NovoUsuarioView from '../views/NovoUsuarioView.vue'
+import EditarUsuarioView from '../views/EditarUsuarioView.vue'
 import PerfilView from '../views/PerfilView.vue'
 import AlterarSenhaView from '../views/AlterarSenhaView.vue'
 import SemAcessoView from '../views/SemAcessoView.vue'
@@ -32,6 +33,7 @@ const router = createRouter({
         { path: 'salas', name: 'salas', component: SalasView },
         { path: 'usuarios', name: 'usuarios', component: UsuariosView, meta: { roles: SOMENTE_ADMIN } },
         { path: 'usuarios/novo', name: 'novo-usuario', component: NovoUsuarioView, meta: { roles: SOMENTE_ADMIN } },
+        { path: 'usuarios/:id/editar', name: 'editar-usuario', component: EditarUsuarioView, meta: { roles: SOMENTE_ADMIN } },
         { path: 'perfil', name: 'perfil', component: PerfilView },
         { path: 'alterar-senha', name: 'alterar-senha', component: AlterarSenhaView },
         { path: 'sem-acesso', name: 'sem-acesso', component: SemAcessoView },

@@ -1,9 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import { mount, flushPromises, RouterLinkStub } from '@vue/test-utils'
 import UsuariosView from './UsuariosView.vue'
+import { createPinia } from 'pinia'
 
 async function montar() {
-  const w = mount(UsuariosView, { attachTo: document.body, global: { stubs: { RouterLink: RouterLinkStub } } })
+  const w = mount(UsuariosView, { attachTo: document.body, global: { plugins: [createPinia()], stubs: { RouterLink: RouterLinkStub } } })
   await flushPromises()
   return w
 }
