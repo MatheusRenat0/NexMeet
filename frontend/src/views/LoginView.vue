@@ -37,8 +37,8 @@ async function handleSubmit() {
       <div class="w-full max-w-sm">
 
         <!-- Marca -->
-        <div class="flex justify-center -mb-8">
-          <img :src="logoColor" alt="NexMeet" class="h-64 w-auto object-contain" />
+        <div class="flex justify-center -mt-14 -mb-14">
+          <img :src="logoColor" alt="NexMeet" class="h-56 w-auto object-contain" />
         </div>
         <!-- Cabeçalho do Login -->
         <div class="mb-8">
@@ -148,7 +148,12 @@ async function handleSubmit() {
     </div>
 
     <!-- Coluna Ilustrativa — fundo sólido no estilo pedido -->
-    <div class="hidden md:flex flex-1 bg-primary items-center justify-center p-12 relative overflow-hidden">
+    <!-- Divisão em curva: o painel avança sobre o formulário com a borda arredondada -->
+    <div
+      class="hidden md:flex flex-1 bg-primary items-center justify-center py-12 pr-12 pl-24 relative overflow-hidden"
+      style="border-radius: 14% 0 0 14% / 50% 0 0 50%"
+      data-testid="painel-curvo"
+    >
 
       <!-- Padrão de grid sutil só pra dar textura no fundo sólido -->
       <div
