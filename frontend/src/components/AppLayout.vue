@@ -3,6 +3,7 @@ import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useUiStore } from '../stores/ui'
+import { perfilPermitido, PODE_RESERVAR, SOMENTE_ADMIN } from '../services/permissoes'
 import iconApp from '../assets/branding/icon-app.svg'
 
 const auth = useAuthStore()
@@ -13,7 +14,7 @@ const drawerAberto = ref(false)
 const dropdownAberto = ref(null) // 'notif' | 'help' | 'user' | null
 
 // Filtro por perfil depende do perfil no JWT (F-01); por ora todos os itens implementados aparecem.
-const secoes = [
+const secoesBase = [
   {
     titulo: null,
     itens: [
@@ -30,6 +31,7 @@ const secoes = [
       },
       {
         to: '/reservas/nova',
+        roles: PODE_RESERVAR,
         label: 'Nova reserva',
         icone: ['M12 5v14', 'M5 12h14'],
       },
@@ -45,6 +47,7 @@ const secoes = [
     itens: [
       {
         to: '/usuarios',
+        roles: SOMENTE_ADMIN,
         label: 'Usuários',
         icone: ['M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2', 'M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8', 'M23 21v-2a4 4 0 0 0-3-3.87', 'M16 3.13a4 4 0 0 1 0 7.75'],
       },
@@ -52,7 +55,14 @@ const secoes = [
   },
 ]
 
-const nome = computed(() => auth.email || 'Usuário')
+// Itens fora do perfil somem; seções vazias também.
+const secoes = computed(() =>
+  secoesBase
+    .map((s) => ({ ...s, itens: s.itens.filter((i) => perfilPermitido(auth.perfil, i.roles)) }))
+    .filter((s) => s.itens.length > 0),
+)
+
+const nome = computed(() => auth.nome || auth.email || 'Usuário')
 const iniciais = computed(() => nome.value.replace(/[^a-zA-Z]/g, '').slice(0, 2) || '?')
 
 function alternarMenu() {
