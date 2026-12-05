@@ -9,6 +9,7 @@ from app.auth.dependencies import exigir_perfil, usuario_liberado
 from app.database.session import get_db
 from app.models import Acao, Feriado, Perfil, StatusReserva, Usuario
 from app.repositories import reservas as repo
+from app.repositories import usuarios as usuarios_repo
 from app.schemas import reservas as schemas
 from app.services import reservas as service
 from app.services import salas as salas_service
@@ -26,9 +27,9 @@ def _intervalo(de: date, ate: date):
 
 @router.get("/reservas", response_model=list[schemas.ReservaSaida])
 def listar(de: date, ate: date, sala_id: uuid.UUID | None = None, usuario_id: uuid.UUID | None = None,
-           usuario: Usuario = Depends(usuario_liberado), db: Session = Depends(get_db)):
+           setor: str | None = None, usuario: Usuario = Depends(usuario_liberado), db: Session = Depends(get_db)):
     inicio, fim = _intervalo(de, ate)
-    return [service.saida(r, usuario) for r in repo.no_periodo(db, inicio, fim, sala_id, usuario_id)]
+    return [service.saida(r, usuario) for r in repo.no_periodo(db, inicio, fim, sala_id, usuario_id, setor)]
 
 
 @router.post("/reservas", response_model=list[schemas.ReservaSaida], status_code=201)
@@ -79,6 +80,11 @@ def disponibilidade(sala_id: uuid.UUID, data: date, usuario: Usuario = Depends(u
         for r in repo.no_periodo(db, inicio, fim, sala_id)
         if r.status != StatusReserva.CANCELADA
     ]
+
+
+@router.get("/setores", response_model=list[str])
+def setores(_: Usuario = Depends(usuario_liberado), db: Session = Depends(get_db)):
+    return usuarios_repo.setores(db)
 
 
 @router.get("/configuracoes/horario", response_model=schemas.Horario)

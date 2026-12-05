@@ -9,6 +9,7 @@ from app.models import Perfil
 # Política provisória (a oficial ainda não foi definida).
 SENHA = Field(min_length=8, max_length=128)
 Nome = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=120)]
+Setor = Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)]
 
 
 class UsuarioSaida(BaseModel):
@@ -18,6 +19,7 @@ class UsuarioSaida(BaseModel):
     nome: str
     email: str
     perfil: Perfil
+    setor: str
     ativo: bool
     trocar_senha: bool
 
@@ -26,6 +28,7 @@ class UsuarioDados(BaseModel):
     nome: Nome
     email: EmailStr
     perfil: Perfil  # exatamente um perfil (RN-10)
+    setor: Setor = ""
 
 
 class UsuarioNovo(UsuarioDados):

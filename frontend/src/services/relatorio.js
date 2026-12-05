@@ -20,7 +20,7 @@ export function categoriaDoMotivo(motivo) {
   return REGRAS.find(([, termos]) => termos.some((x) => t.includes(x)))?.[0] ?? 'Outros'
 }
 
-export const FILTROS_VAZIOS = { categoria: '', escritorio: '', andar: '', sala: '', organizador: '', motivo: '', busca: '' }
+export const FILTROS_VAZIOS = { categoria: '', escritorio: '', andar: '', sala: '', organizador: '', motivo: '', setor: '', busca: '' }
 
 const semAcento = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
@@ -34,7 +34,8 @@ export function filtrar(reservas, f) {
       (!f.sala || r.sala === f.sala) &&
       (!f.organizador || r.organizador === f.organizador) &&
       (!f.motivo || r.motivo === f.motivo) &&
-      (!busca || semAcento(`${r.sala} ${r.organizador} ${r.motivo} ${r.escritorio}`).includes(busca)),
+      (!f.setor || r.setor === f.setor) &&
+      (!busca || semAcento(`${r.sala} ${r.organizador} ${r.motivo} ${r.escritorio} ${r.setor || ''}`).includes(busca)),
   )
 }
 
@@ -122,6 +123,7 @@ export function calcular(base, f) {
     topSalas,
     porEscritorio,
     porAndar,
+    porSetor: agrupar(linhas, (r) => r.setor || 'Não informado'),
     organizadores: agrupar(linhas, (r) => r.organizador).slice(0, 10).map((g) => ({ ...g, horas: horas(g.minutos), pct: pct(g.total, total) })),
     subutilizadas: [...todasAsSalas].sort((a, b) => a.total - b.total || a.horas - b.horas).slice(0, 10)
       .map((s) => ({ ...s, situacao: situacaoDeUso(s.total) })),

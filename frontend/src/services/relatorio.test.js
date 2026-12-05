@@ -32,6 +32,11 @@ describe('relatório do dashboard', () => {
     expect(a.porEscritorio[0]).toMatchObject({ rotulo: 'Matriz', total: 2 })
   })
 
+  it('filtra e agrupa por setor', () => {
+    expect(calcular(base, com({ setor: 'Financeiro' })).total).toBe(1)
+    expect(calcular(base, FILTROS_VAZIOS).porSetor.map((s) => [s.rotulo, s.total])).toEqual([['Comercial', 2], ['Financeiro', 1]])
+  })
+
   it('resume o período e avisa quando não há dados', () => {
     expect(resumoDoPeriodo(calcular(base, FILTROS_VAZIOS))).toContain('3 reuniões')
     expect(resumoDoPeriodo(calcular(base, com({ busca: 'zzz' })))).toContain('Nenhuma reserva')

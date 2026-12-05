@@ -53,6 +53,10 @@ MOTIVOS = ["Planejamento semanal", "Daily do time", "Demo para cliente", "Entrev
            "Reunião com cliente", "Reunião com fornecedor", "Reunião interna", "Apresentação de resultados"]
 
 
+SETORES = {"ana": "Comercial", "paulo": "Tecnologia", "carlos": "Tecnologia", "marina": "Recursos Humanos",
+           "rafael": "Comercial", "juliana": "Financeiro", "diego": "Financeiro"}
+
+
 def fixo(chave: str) -> uuid.UUID:
     return uuid.uuid5(uuid.NAMESPACE_URL, f"nexmeet-seed/{chave}")
 
@@ -92,7 +96,7 @@ def criar(db: Session, senha: str) -> int:
     usuarios = {}
     for nome, login, perfil in USUARIOS:
         usuarios[login] = Usuario(id=fixo(f"usuario/{login}"), nome=nome, email=f"{login}@{DOMINIO}",
-                                  perfil=perfil, senha_hash=hash_senha)
+                                  perfil=perfil, senha_hash=hash_senha, setor=SETORES[login])
     db.add_all(usuarios.values())
 
     recursos = {r.nome: r for r in db.scalars(select(Recurso))}

@@ -74,7 +74,7 @@ describe('EditarUsuarioView', () => {
     await wrapper.find('#nome').setValue('Juliana Matos Souza')
     await wrapper.find('form').trigger('submit')
     await flushPromises()
-    expect(falsa.put).toHaveBeenCalledWith('/usuarios/u6', { nome: 'Juliana Matos Souza', email: 'juliana.matos@empresa.com', perfil: 'colaborador' })
+    expect(falsa.put).toHaveBeenCalledWith('/usuarios/u6', { nome: 'Juliana Matos Souza', email: 'juliana.matos@empresa.com', perfil: 'colaborador', setor: '' })
     expect(router.currentRoute.value.path).toBe('/usuarios')
   })
 })

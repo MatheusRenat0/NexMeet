@@ -25,7 +25,7 @@ REGRAS = [
 STATUS = {"confirmada": "Confirmada", "pendente": "Pendente", "cancelada": "Cancelada"}
 
 COLUNAS = ["Data", "Início", "Duração (min)", "Sala", "Escritório", "Andar", "Organizador", "Motivo",
-           "Categoria", "Status"]
+           "Categoria", "Status", "Setor"]
 
 
 @dataclass
@@ -37,6 +37,7 @@ class Filtros:
     organizador: str = ""
     motivo: str = ""
     busca: str = ""
+    setor: str = ""
 
     def descricao(self) -> str:
         usados = [f"{nome}: {valor}" for nome, valor in vars(self).items() if valor]
@@ -58,9 +59,9 @@ def linhas(db: Session, de: date, ate: date, f: Filtros) -> list[dict]:
     for r in dashboard.base(db, de, ate)["reservas"]:
         r = {**r, "categoria": categoria(r["motivo"]), "status": r["status"].value}
         if any(getattr(f, campo) and r[campo] != getattr(f, campo)
-               for campo in ("categoria", "escritorio", "andar", "sala", "organizador", "motivo")):
+               for campo in ("categoria", "escritorio", "andar", "sala", "organizador", "motivo", "setor")):
             continue
-        if busca and busca not in _sem_acento(f"{r['sala']} {r['organizador']} {r['motivo']} {r['escritorio']}"):
+        if busca and busca not in _sem_acento(f"{r['sala']} {r['organizador']} {r['motivo']} {r['escritorio']} {r['setor']}"):
             continue
         resultado.append(r)
     if len(resultado) > MAX_LINHAS:
@@ -88,7 +89,7 @@ def _cabecalho(de: date, ate: date, f: Filtros) -> list[tuple[str, str]]:
 
 def _linha(r: dict) -> list:
     return [r["data"], f"{r['hora']:02d}:{r['minuto']:02d}", r["minutos"], r["sala"], r["escritorio"],
-            r["andar"], r["organizador"], r["motivo"], r["categoria"], STATUS[r["status"]]]
+            r["andar"], r["organizador"], r["motivo"], r["categoria"], STATUS[r["status"]], r["setor"]]
 
 
 def excel(de: date, ate: date, f: Filtros, dados: list[dict]) -> bytes:
@@ -107,7 +108,7 @@ def excel(de: date, ate: date, f: Filtros, dados: list[dict]) -> bytes:
         celula.font = Font(bold=True, color="FFFFFF")
         celula.fill = PatternFill("solid", fgColor="0F4C5C")
         celula.alignment = Alignment(vertical="center")
-    for letra, largura in zip("ABCDEFGHIJ", [12, 8, 14, 22, 18, 14, 24, 36, 14, 12]):
+    for letra, largura in zip("ABCDEFGHIJK", [12, 8, 14, 22, 18, 14, 24, 36, 14, 12, 18]):
         aba.column_dimensions[letra].width = largura
     for linha in aba.iter_rows(min_row=2):
         linha[0].number_format = "dd/mm/yyyy"
@@ -153,7 +154,7 @@ def pdf(de: date, ate: date, f: Filtros, dados: list[dict]) -> bytes:
 
     doc.set_font("helvetica", size=8)
     # O cabeçalho da tabela se repete em cada página.
-    with doc.table(col_widths=(18, 11, 13, 28, 24, 18, 30, 46, 22, 19), text_align="LEFT",
+    with doc.table(col_widths=(18, 11, 10, 28, 24, 16, 28, 40, 22, 19, 22), text_align="LEFT",
                    line_height=4.5) as tabela:
         titulo = tabela.row()
         for coluna in COLUNAS:

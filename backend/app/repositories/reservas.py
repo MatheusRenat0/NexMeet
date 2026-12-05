@@ -11,12 +11,15 @@ def por_id(db: Session, reserva_id: uuid.UUID) -> Reserva | None:
     return db.get(Reserva, reserva_id)
 
 
-def no_periodo(db: Session, de: datetime, ate: datetime, sala_id=None, usuario_id=None) -> list[Reserva]:
+def no_periodo(db: Session, de: datetime, ate: datetime, sala_id=None, usuario_id=None,
+               setor: str | None = None) -> list[Reserva]:
     consulta = select(Reserva).where(Reserva.inicio < ate, Reserva.fim > de).order_by(Reserva.inicio)
     if sala_id:
         consulta = consulta.where(Reserva.sala_id == sala_id)
     if usuario_id:
         consulta = consulta.where(Reserva.usuario_id == usuario_id)
+    if setor:  # setor de quem organizou
+        consulta = consulta.where(Reserva.usuario.has(Usuario.setor == setor))
     return list(db.scalars(consulta).unique().all())
 
 

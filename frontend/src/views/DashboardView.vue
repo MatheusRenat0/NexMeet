@@ -89,6 +89,7 @@ const seletores = computed(() => {
     { chave: 'escritorio', rotulo: 'Escritório', opcoes: opcoes('Todos', distintos([...s, ...r].map((x) => x.escritorio))) },
     { chave: 'andar', rotulo: 'Andar', opcoes: opcoes('Todos', distintos([...s, ...r].map((x) => x.andar))) },
     { chave: 'sala', rotulo: 'Sala', opcoes: opcoes('Todas', distintos([...s.map((x) => x.nome), ...r.map((x) => x.sala)])) },
+    { chave: 'setor', rotulo: 'Setor', opcoes: opcoes('Todos', distintos(r.map((x) => x.setor))) },
     { chave: 'organizador', rotulo: 'Organizador', opcoes: opcoes('Todos', distintos(r.map((x) => x.organizador))) },
     { chave: 'motivo', rotulo: 'Motivo', opcoes: opcoes('Todos', distintos(r.map((x) => x.motivo))) },
   ]
@@ -150,7 +151,7 @@ const th = 'px-4 py-3 font-medium'
 
     <template v-if="gestor">
       <div :class="cartao" data-testid="filtros">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-6 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-7 gap-4">
           <div v-for="s in seletores" :key="s.chave" :data-testid="`filtro-${s.chave}`">
             <label :for="`f-${s.chave}`" :class="rotulo">{{ s.rotulo }}</label>
             <SelectField :id="`f-${s.chave}`" v-model="filtros[s.chave]" :options="s.opcoes" :placeholder="s.opcoes[0].label" />
@@ -234,6 +235,9 @@ const th = 'px-4 py-3 font-medium'
             </template>
           </GraficoBarras>
         </div>
+
+        <h2 :class="secao">Reservas por setor</h2>
+        <GraficoBarras titulo="Reservas por setor" subtitulo="Setor de quem organizou" :itens="a.porSetor" />
 
         <h2 :class="secao">Motivos das reservas</h2>
         <GraficoBarras titulo="Distribuição por motivo" subtitulo="Classificação automática pelo texto do motivo" :itens="barrasCategorias" />
