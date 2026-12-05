@@ -8,7 +8,6 @@ import AppLayout from '../components/AppLayout.vue'
 import DashboardView from '../views/DashboardView.vue'
 import SalasView from '../views/SalasView.vue'
 import SalaFormView from '../views/SalaFormView.vue'
-import CalendarioView from '../views/CalendarioView.vue'
 import NovaReservaView from '../views/NovaReservaView.vue'
 import UsuariosView from '../views/UsuariosView.vue'
 import NovoUsuarioView from '../views/NovoUsuarioView.vue'
@@ -30,7 +29,7 @@ const router = createRouter({
       meta: { requiresAuth: true },
       children: [
         { path: '', name: 'home', component: DashboardView },
-        { path: 'calendario', name: 'calendario', component: CalendarioView },
+        { path: 'calendario', name: 'calendario', component: () => import('../views/CalendarioView.vue') },
         { path: 'reservas/nova', name: 'nova-reserva', component: NovaReservaView, meta: { roles: PODE_RESERVAR } },
         { path: 'reservas/:id/editar', name: 'editar-reserva', component: NovaReservaView, meta: { roles: PODE_RESERVAR } },
         { path: 'configuracoes', name: 'configuracoes', component: ConfiguracoesView, meta: { roles: SOMENTE_ADMIN } },
