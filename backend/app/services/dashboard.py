@@ -94,7 +94,7 @@ def base(db: Session, de: date, ate: date) -> dict:
         reservas.append({
             "id": r.id, "sala_id": r.sala_id, "sala": r.sala.nome, "escritorio": r.sala.escritorio,
             "andar": r.sala.localizacao, "organizador": r.usuario.nome, "motivo": r.motivo,
-            "data": inicio.date(), "hora": inicio.hour,
+            "data": inicio.date(), "hora": inicio.hour, "minuto": inicio.minute,
             "minutos": round((r.fim - r.inicio).total_seconds() / 60), "status": r.status,
         })
     return {

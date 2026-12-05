@@ -44,7 +44,7 @@ Base: plano de execução da auditoria (ondas 0 a 7). Decisões Q1 a Q6 ainda n�
 
 ## Dashboard com filtros
 - Baseado no relatório de referência enviado: resumo, indicadores, categorias por motivo, padrões, ranking, organizadores e salas subutilizadas, com filtros.
-- Campo `escritorio` nas salas. Importação de planilha não foi incluída; exportação PDF/Excel fica para a etapa de relatórios.
+- Campo `escritorio` nas salas. Importação de planilha não foi incluída; exportação PDF/Excel entregue na etapa de relatórios.
 - SMTP: adiado a pedido do usuário.
 - Filtro por setor (RF-22): não existe o campo.
 - Tempo real por WebSocket (RF-30) e fila externa (RNF-02).
@@ -56,6 +56,10 @@ Base: plano de execução da auditoria (ondas 0 a 7). Decisões Q1 a Q6 ainda n�
 - Política de senha oficial (hoje: mínimo de 8 caracteres).
 - Tokens ficam no storage do navegador; avaliar cookie HttpOnly antes de produção.
 
+## Relatórios
+- Exportação PDF e Excel a partir do dashboard, com os mesmos filtros (RF-26, RF-27).
+- Gerados na própria requisição; a fila (RNF-02) continua pendente.
+
 ## Próximas etapas
-1. Relatórios e consulta de auditoria.
+1. Consulta de auditoria.
 2. Docker completo, CI e deploy.

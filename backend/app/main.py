@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
 from app import tarefas
-from app.routers import auth, dashboard, health, notificacoes, reservas, salas, usuarios
+from app.routers import auth, dashboard, health, notificacoes, relatorios, reservas, salas, usuarios
 
 Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
 
@@ -38,6 +38,7 @@ app.include_router(usuarios.router, prefix="/api/v1")
 app.include_router(salas.router, prefix="/api/v1")
 app.include_router(reservas.router, prefix="/api/v1")
 app.include_router(dashboard.router, prefix="/api/v1")
+app.include_router(relatorios.router, prefix="/api/v1")
 app.include_router(notificacoes.router, prefix="/api/v1")
 
 # Fotos são públicas por URL de nome aleatório: <img> não envia o token.

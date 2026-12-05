@@ -9,3 +9,7 @@ pymysql==1.2.4
 sqlalchemy==2.1.10
 python-multipart>=0.0.20
 tzdata>=2025.2
+openpyxl>=3.1.5
+fpdf2>=2.8
+# usado só nos testes
+pypdf>=5
