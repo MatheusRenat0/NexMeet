@@ -1,7 +1,7 @@
 """Tabelas de docs/04-database/modelagem-banco.md. Datas gravadas sempre em UTC."""
 import enum
 import uuid
-from datetime import date, datetime, timezone
+from datetime import date, datetime, time, timezone
 
 from sqlalchemy import JSON, CheckConstraint, Column, Enum, ForeignKey, Index, String, Table
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -145,10 +145,27 @@ class Reserva(ComId, Base):
     fim: Mapped[datetime]
     status: Mapped[StatusReserva] = mapped_column(enum_de(StatusReserva))
     motivo: Mapped[str] = mapped_column(String(255))
+    qtd_participantes: Mapped[int] = mapped_column(default=1, server_default="1")
     recorrencia: Mapped[Recorrencia | None] = mapped_column(enum_de(Recorrencia))
     recorrencia_grupo_id: Mapped[uuid.UUID | None] = mapped_column(index=True)
     aprovado_por: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("usuarios.id"))
     criado_em: Mapped[datetime] = mapped_column(default=agora)
+
+    sala: Mapped[Sala] = relationship(lazy="joined")
+    usuario: Mapped[Usuario] = relationship(foreign_keys=[usuario_id], lazy="joined")
+    participantes: Mapped[list["Participante"]] = relationship(
+        cascade="all, delete-orphan", lazy="selectin"
+    )
+
+
+class Configuracao(Base):
+    """Linha única (id = 1) com o horário comercial (RN-02, RF-33)."""
+
+    __tablename__ = "configuracoes"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    abertura: Mapped[time]
+    fechamento: Mapped[time]
 
 
 class Participante(ComId, Base):

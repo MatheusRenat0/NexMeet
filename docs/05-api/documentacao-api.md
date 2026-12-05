@@ -59,8 +59,17 @@
 | GET | `/reservas/{id}` | Detalha reserva | Todos |
 | PUT | `/reservas/{id}` | Edita reserva | Dono / Administrador |
 | DELETE | `/reservas/{id}` | Cancela reserva | Dono / Administrador |
-| PATCH | `/reservas/{id}/aprovar` | Aprova reserva executiva | Coordenador |
-| PATCH | `/reservas/{id}/reprovar` | Reprova reserva executiva | Coordenador |
+| PATCH | `/reservas/{id}/aprovar` | Aprova reserva executiva (`?serie=true`) | Coordenador / Administrador |
+| PATCH | `/reservas/{id}/reprovar` | Reprova reserva executiva (`?serie=true`) | Coordenador / Administrador |
+
+`GET /reservas` exige `de` e `ate` (AAAA-MM-DD, até 366 dias). `DELETE /reservas/{id}?serie=true` cancela a série. Datas e horas usam o fuso `America/Sao_Paulo`.
+
+## Configurações
+| Método | Rota | Perfil |
+|---|---|---|
+| GET | `/configuracoes/horario`, `/feriados` | Todos |
+| PUT | `/configuracoes/horario` | Administrador |
+| POST / DELETE | `/feriados`, `/feriados/{id}` | Administrador |
 
 ## Dashboard — `/dashboard`
 | Método | Rota | Descrição |

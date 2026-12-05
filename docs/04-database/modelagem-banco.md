@@ -83,6 +83,7 @@ Uma por login; revogável.
 | fim | timestamp | |
 | status | enum | pendente, confirmada, cancelada |
 | motivo | varchar | |
+| qtd_participantes | int | validado contra a capacidade (RN-05) |
 | recorrencia | enum, nullable | diária, semanal, mensal |
 | recorrencia_grupo_id | UUID, nullable | agrupa instâncias de uma série recorrente |
 | aprovado_por | FK → usuarios, nullable | coordenador que aprovou |
@@ -95,6 +96,9 @@ Uma por login; revogável.
 | reserva_id | FK → reservas |
 | nome | varchar |
 | email | varchar |
+
+### `configuracoes`
+Linha única com o horário comercial: `abertura` e `fechamento` (time).
 
 ### `feriados`
 | Campo | Tipo |

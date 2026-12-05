@@ -27,16 +27,22 @@ Base: plano de execução da auditoria (ondas 0 a 7). Decisões Q1 a Q6 ainda n�
 - API e telas de salas: cadastro, edição, recursos, fotos, manutenção, inativação e exclusão (RN-14), com auditoria.
 - Fotos em disco (`backend/uploads`), públicas por URL de nome aleatório. No deploy precisam de volume e entrar no backup.
 
+## Etapa 4: reservas (e horário/feriados)
+- API com RN-01 a RN-09 e RN-11; conflito protegido por trava na sala, com teste de concorrência no MySQL real.
+- Recorrência (até 52 ocorrências; a série entra inteira ou não entra), participantes, aprovação e disponibilidade.
+- Telas: nova/editar reserva, ações no calendário e Configurações.
+- Decisões a confirmar: Administrador também aprova; editar reserva de sala executiva volta a pendente; editar altera só uma ocorrência.
+
 ## Pendências
+- Notificações de mudança de status (RN-16) ficam para a etapa de notificações.
+- Dashboard ainda usa dados fictícios.
 - Manutenção é um status ligado/desligado; RF-11 fala em período (falta modelar datas).
-- Calendário e nova reserva ainda usam salas e reservas fictícias.
-- `/salas/{id}/disponibilidade` fica para a etapa de reservas.
 - Envio de e-mail (recuperação de senha em produção).
 - Limite de tentativas de login.
 - Política de senha oficial (hoje: mínimo de 8 caracteres).
 - Tokens ficam no storage do navegador; avaliar cookie HttpOnly antes de produção.
 
 ## Próximas etapas
-1. Reservas, com horário comercial e feriados.
-2. Calendário; depois dashboard, relatórios, notificações e auditoria.
+1. Calendário (dia/semana, filtros, arrastar).
+2. Depois, dashboard, relatórios, notificações e auditoria.
 3. Docker completo, CI e deploy.

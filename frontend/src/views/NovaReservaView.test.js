@@ -1,20 +1,21 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises, RouterLinkStub } from '@vue/test-utils'
-import { createPinia, setActivePinia } from 'pinia'
 import NovaReservaView from './NovaReservaView.vue'
 import DateField from '../components/DateField.vue'
 import TimeField from '../components/TimeField.vue'
 import SelectField from '../components/SelectField.vue'
-import { reservasService } from '../services'
+import { api } from '../services/api'
 import { formatarData } from '../services/mockData'
-import { useAuthStore } from '../stores/auth'
+import { sala } from '../test/salaFalsa'
 
 const push = vi.fn()
 vi.mock('vue-router', () => ({
   useRouter: () => ({ push }),
-  useRoute: () => ({ query: {} }),
+  useRoute: () => ({ query: {}, params: {} }),
   RouterLink: { template: '<a><slot /></a>' },
 }))
+
+const SALAS = [sala({ id: 's1', capacidade: 4 }), sala({ id: 's2', nome: 'Sala Safira', status: 'manutencao' })]
 
 function futuro(dias) {
   const d = new Date()
@@ -23,10 +24,7 @@ function futuro(dias) {
 }
 
 async function montar() {
-  const pinia = createPinia()
-  setActivePinia(pinia)
-  useAuthStore().email = 'ana@empresa.com'
-  const w = mount(NovaReservaView, { global: { plugins: [pinia], stubs: { RouterLink: RouterLinkStub } } })
+  const w = mount(NovaReservaView, { global: { stubs: { RouterLink: RouterLinkStub } } })
   await flushPromises()
   return w
 }
@@ -38,6 +36,7 @@ async function preencher(w, v) {
   if (v.inicio !== undefined) await w.findAllComponents(TimeField)[0].setValue(v.inicio)
   if (v.fim !== undefined) await w.findAllComponents(TimeField)[1].setValue(v.fim)
   if (v.participantes !== undefined) await w.find('#participantes').setValue(String(v.participantes))
+  await flushPromises()
 }
 
 const enviar = async (w) => {
@@ -45,66 +44,72 @@ const enviar = async (w) => {
   await flushPromises()
 }
 
-describe('NovaReservaView', () => {
-  beforeEach(() => push.mockReset())
+const VALIDA = { titulo: 'Reunião', sala: 's1', data: futuro(10), inicio: '13:00', fim: '14:00', participantes: 3 }
 
-  it('não envia e mostra erros inline com o formulário vazio', async () => {
-    const w = await montar()
-    await enviar(w)
-    expect(w.find('[data-testid="erro-titulo"]').exists()).toBe(true)
-    expect(w.find('[data-testid="erro-salaId"]').exists()).toBe(true)
-    expect(w.find('[data-testid="erro-participantes"]').exists()).toBe(true)
-    expect(push).not.toHaveBeenCalled()
+describe('NovaReservaView', () => {
+  let post
+  beforeEach(() => {
+    push.mockReset()
+    vi.restoreAllMocks()
+    vi.spyOn(api, 'get').mockImplementation((url) => {
+      if (url === '/salas') return Promise.resolve({ data: { itens: SALAS, total: 2 } })
+      if (url === '/configuracoes/horario') return Promise.resolve({ data: { abertura: '08:00:00', fechamento: '18:00:00' } })
+      if (url === '/feriados') return Promise.resolve({ data: [{ id: 'f', data: futuro(20), descricao: 'Aniversário' }] })
+      return Promise.resolve({ data: [{ inicio: '09:00', fim: '10:00', status: 'confirmada' }] })
+    })
+    post = vi.spyOn(api, 'post').mockResolvedValue({ data: [] })
   })
 
-  it('RN-05: informa o limite de capacidade da sala', async () => {
+  it('não envia e mostra erros com o formulário vazio', async () => {
     const w = await montar()
-    await preencher(w, { titulo: 'X', sala: 4, data: futuro(10), inicio: '10:00', fim: '11:00', participantes: 10 })
+    await enviar(w)
+    for (const c of ['titulo', 'salaId', 'participantes']) expect(w.find(`[data-testid="erro-${c}"]`).exists()).toBe(true)
+    expect(post).not.toHaveBeenCalled()
+  })
+
+  it('avisa capacidade excedida e feriado antes de enviar', async () => {
+    const w = await montar()
+    await preencher(w, { ...VALIDA, participantes: 9, data: futuro(20) })
     await enviar(w)
     expect(w.find('[data-testid="erro-participantes"]').text()).toContain('4')
+    expect(w.find('[data-testid="erro-data"]').text()).toContain('Aniversário')
+    expect(post).not.toHaveBeenCalled()
+  })
+
+  it('mostra os horários ocupados da sala escolhida', async () => {
+    const w = await montar()
+    await preencher(w, { sala: 's1' })
+    expect(w.find('[data-testid="ocupado"]').text()).toContain('09:00')
+  })
+
+  it('envia a reserva com os convidados e volta ao calendário', async () => {
+    const w = await montar()
+    await preencher(w, VALIDA)
+    await w.find('#convidado-nome').setValue('Bia')
+    await w.find('#convidado-email').setValue('BIA@x.com')
+    await w.find('[data-testid="adicionar-convidado"]').trigger('click')
+    await enviar(w)
+    expect(post).toHaveBeenCalledWith('/reservas', {
+      sala_id: 's1', motivo: 'Reunião', data: futuro(10), inicio: '13:00', fim: '14:00',
+      qtd_participantes: 3, participantes: [{ nome: 'Bia', email: 'bia@x.com' }],
+      recorrencia: null, repetir_ate: null,
+    })
+    expect(push).toHaveBeenCalledWith({ path: '/calendario', query: { data: futuro(10) } })
+  })
+
+  it('mostra o conflito informado pela API', async () => {
+    post.mockRejectedValue({ response: { status: 409, data: { detail: 'Conflito de horário' } } })
+    const w = await montar()
+    await preencher(w, VALIDA)
+    await enviar(w)
+    expect(w.find('[data-testid="erro-geral"]').text()).toContain('Conflito')
     expect(push).not.toHaveBeenCalled()
   })
 
-  it('RN-01: bloqueia conflito com reserva existente', async () => {
-    const w = await montar()
-    // reserva simulada #1: Sala Aurora (id 1), hoje, 09:00–10:00
-    await preencher(w, { titulo: 'X', sala: 1, data: futuro(0), inicio: '09:30', fim: '10:30', participantes: 2 })
-    await enviar(w)
-    expect(w.find('[data-testid="erro-inicio"]').text()).toContain('Conflito')
-  })
-
-  it('revalida a cada alteração depois da primeira tentativa', async () => {
-    const w = await montar()
-    await enviar(w)
-    expect(w.find('[data-testid="erro-titulo"]').exists()).toBe(true)
-    await w.find('#titulo').setValue('Agora preenchido')
-    expect(w.find('[data-testid="erro-titulo"]').exists()).toBe(false)
-  })
-
-  it('cria a reserva, confirma em sala comum e volta ao calendário', async () => {
-    const w = await montar()
-    await preencher(w, { titulo: 'Reunião nova', sala: 1, data: futuro(10), inicio: '13:00', fim: '14:00', participantes: 3 })
-    await enviar(w)
-    expect(push).toHaveBeenCalledWith('/calendario')
-    const criada = (await reservasService.listar()).find((r) => r.titulo === 'Reunião nova')
-    expect(criada).toMatchObject({ salaId: 1, status: 'confirmada', responsavel: 'ana@empresa.com' })
-  })
-
-  it('RN-06: sala executiva cria a reserva como pendente e avisa o usuário', async () => {
-    const w = await montar()
-    await preencher(w, { sala: 2 })
-    expect(w.text()).toContain('ficará pendente')
-    await preencher(w, { titulo: 'Diretoria', data: futuro(12), inicio: '09:00', fim: '10:00', participantes: 5 })
-    await enviar(w)
-    const criada = (await reservasService.listar()).find((r) => r.titulo === 'Diretoria')
-    expect(criada.status).toBe('pendente')
-  })
-
-  it('sala em manutenção aparece desabilitada na lista', async () => {
+  it('sala em manutenção aparece desabilitada', async () => {
     const w = await montar()
     await w.find('button#sala').trigger('click')
     const opcao = w.findAll('[data-testid="select-opcao"]').find((o) => o.text().includes('Safira'))
     expect(opcao.attributes('aria-disabled')).toBe('true')
-    expect(opcao.text()).toContain('Em manutenção')
   })
 })

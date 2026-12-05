@@ -1,54 +1,72 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount, flushPromises, RouterLinkStub } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import CalendarioView from './CalendarioView.vue'
+import { api } from '../services/api'
+import { useAuthStore } from '../stores/auth'
 import { formatarData } from '../services/mockData'
+import { reserva } from '../test/reservaFalsa'
 
-async function montar() {
-  const w = mount(CalendarioView, { global: { stubs: { RouterLink: RouterLinkStub } } })
+vi.mock('vue-router', () => ({ useRoute: () => ({ query: {} }), RouterLink: { template: '<a />' } }))
+
+const HOJE = formatarData(new Date())
+
+async function montar(lista = [reserva({ data: HOJE })], perfil = 'Colaborador') {
+  const pinia = createPinia()
+  setActivePinia(pinia)
+  useAuthStore().perfil = perfil
+  vi.spyOn(api, 'get').mockResolvedValue({ data: lista })
+  const w = mount(CalendarioView, { global: { plugins: [pinia], stubs: { RouterLink: RouterLinkStub } } })
   await flushPromises()
   return w
 }
 
 describe('CalendarioView', () => {
-  it('mostra o mês atual com todos os dias', async () => {
-    const w = await montar()
+  beforeEach(() => {
+    localStorage.clear()
+    vi.restoreAllMocks()
+  })
+
+  it('busca o mês atual e lista as reservas de hoje, sem as canceladas', async () => {
+    const w = await montar([reserva({ data: HOJE }), reserva({ id: 'r2', data: HOJE, status: 'cancelada' })])
     const hoje = new Date()
     const total = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).getDate()
     expect(w.findAll('[data-testid="dia"]')).toHaveLength(total)
-    expect(w.find('[data-testid="mes-titulo"]').text()).toContain(String(hoje.getFullYear()))
+    expect(w.findAll('[data-testid="reserva-dia"]')).toHaveLength(1)
+    expect(api.get.mock.calls[0][1].params.de.endsWith('-01')).toBe(true)
   })
 
-  it('lista as reservas de hoje ordenadas por horário', async () => {
-    const w = await montar()
-    const itens = w.findAll('[data-testid="reserva-dia"]')
-    expect(itens.length).toBe(3)
-    expect(itens[0].text()).toContain('09:00')
-    expect(itens[2].text()).toContain('15:30')
-  })
-
-  it('troca de dia ao clicar e mostra estado vazio quando não há reservas', async () => {
-    const w = await montar()
-    // escolhe um dia do mês sem reservas (as reservas simuladas ficam a no máximo 4 dias de hoje)
-    const livre = w.findAll('[data-testid="dia"]').find((b) => b.attributes('aria-label').endsWith(', 0 reservas'))
-    await livre.trigger('click')
+  it('recarrega ao mudar de mês e mostra estado vazio', async () => {
+    const w = await montar([])
+    await w.find('button[aria-label="Próximo mês"]').trigger('click')
+    await flushPromises()
+    expect(api.get).toHaveBeenCalledTimes(2)
     expect(w.find('[data-testid="dia-vazio"]').exists()).toBe(true)
   })
 
-  it('navega entre meses e volta para hoje', async () => {
-    const w = await montar()
-    const inicial = w.find('[data-testid="mes-titulo"]').text()
-    await w.find('button[aria-label="Próximo mês"]').trigger('click')
-    expect(w.find('[data-testid="mes-titulo"]').text()).not.toBe(inicial)
-    await w.find('button[aria-label="Mês anterior"]').trigger('click')
-    await w.find('button[aria-label="Mês anterior"]').trigger('click')
-    await w.findAll('button').find((b) => b.text() === 'Hoje').trigger('click')
-    expect(w.find('[data-testid="mes-titulo"]').text()).toBe(inicial)
-    expect(formatarData(new Date())).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  it('só mostra as ações que a API permite e não oferece reserva ao visitante', async () => {
+    const w = await montar([reserva({ data: HOJE })], 'Visitante')
+    expect(w.find('[data-testid="nova-reserva"]').exists()).toBe(false)
+    for (const a of ['editar', 'cancelar-reserva', 'aprovar']) expect(w.find(`[data-testid="${a}"]`).exists()).toBe(false)
   })
 
-  it('o botão Nova reserva leva a data selecionada', async () => {
-    const w = await montar()
-    const link = w.findComponent(RouterLinkStub)
-    expect(link.props('to')).toEqual({ path: '/reservas/nova', query: { data: formatarData(new Date()) } })
+  it('cancela a série só depois de confirmar', async () => {
+    const del = vi.spyOn(api, 'delete').mockResolvedValue({})
+    const w = await montar([reserva({ data: HOJE, pode_alterar: true, em_serie: true })])
+    await w.find('[data-testid="cancelar-reserva"]').trigger('click')
+    expect(del).not.toHaveBeenCalled()
+    await w.find('[data-testid="serie"]').setValue(true)
+    await w.find('[data-testid="confirmar"]').trigger('click')
+    await flushPromises()
+    expect(del).toHaveBeenCalledWith('/reservas/r1', { params: { serie: true } })
+  })
+
+  it('aprova uma reserva pendente', async () => {
+    const patch = vi.spyOn(api, 'patch').mockResolvedValue({ data: {} })
+    const w = await montar([reserva({ data: HOJE, status: 'pendente', pode_aprovar: true })], 'Coordenador')
+    await w.find('[data-testid="aprovar"]').trigger('click')
+    await w.find('[data-testid="confirmar"]').trigger('click')
+    await flushPromises()
+    expect(patch).toHaveBeenCalledWith('/reservas/r1/aprovar', null, { params: { serie: false } })
   })
 })
