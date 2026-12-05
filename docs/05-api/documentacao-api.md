@@ -6,7 +6,7 @@
 
 ## Convenções
 
-- Base path: `/api/v1`
+- Base path: `/api/v1` (exceção: `/health`, na raiz)
 - Autenticação: `Authorization: Bearer <token>` (JWT)
 - Formato: JSON
 - Paginação: `?page=1&page_size=20` nas listagens

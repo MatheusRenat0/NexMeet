@@ -14,6 +14,9 @@ class Settings(BaseSettings):
 
     cors_origins: list[str] = ["http://localhost:5173"]
 
+    # A senha vem do .env; o padrão não carrega segredo.
+    database_url: str = "mysql+pymysql://nexmeet@127.0.0.1:3307/nexmeet?charset=utf8mb4"
+
     class Config:
         env_file = ".env"
         extra = "ignore"

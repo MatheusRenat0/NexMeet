@@ -5,7 +5,7 @@ from fastapi.security import OAuth2PasswordBearer
 from app.auth.jwt import decode_access_token
 
 # tokenUrl só indica ao Swagger onde obter o token (usado no botão "Authorize")
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 
 
 def get_current_user(token: str = Depends(oauth2_scheme)) -> str:

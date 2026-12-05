@@ -62,7 +62,7 @@ export const useAuthStore = defineStore('auth', {
         this.perfil = demo.perfil
         this.trocarSenha = !!demo.trocarSenha
       } else {
-        const response = await axios.post(`${API_URL}/auth/login`, { email, senha })
+        const response = await axios.post(`${API_URL}/api/v1/auth/login`, { email, senha })
         this.token = response.data.access_token
         this.email = email
         this.nome = null
