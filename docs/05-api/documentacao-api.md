@@ -78,6 +78,8 @@
 | GET | `/dashboard/ranking-salas` | Salas mais/menos usadas |
 | GET | `/dashboard/picos` | Horários de pico e dias mais movimentados |
 
+`GET /dashboard/base` devolve as reservas do período (sem dados de participantes), as salas ativas e as horas úteis; é a rota usada pela tela.
+
 Todas as rotas do dashboard exigem `de` e `ate`, para Administrador e Coordenador.
 
 ## Notificações

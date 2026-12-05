@@ -27,7 +27,7 @@ const id = route.params.id ? String(route.params.id) : null
 
 const sala = ref(null)
 const recursos = ref([])
-const form = reactive({ nome: '', capacidade: '', localizacao: '', executiva: false, recurso_ids: [] })
+const form = reactive({ nome: '', capacidade: '', localizacao: '', escritorio: '', executiva: false, recurso_ids: [] })
 const erros = ref({})
 const enviado = ref(false)
 const ocupado = ref(false)
@@ -61,8 +61,8 @@ onMounted(async () => {
     recursos.value = await salasService.recursos()
     if (!id) return
     sala.value = await salasService.obter(id)
-    const { nome, capacidade, localizacao, executiva } = sala.value
-    Object.assign(form, { nome, capacidade, localizacao, executiva, recurso_ids: sala.value.recursos.map((r) => r.id) })
+    const { nome, capacidade, localizacao, escritorio, executiva } = sala.value
+    Object.assign(form, { nome, capacidade, localizacao, escritorio, executiva, recurso_ids: sala.value.recursos.map((r) => r.id) })
   } catch (e) {
     falhaCarga.value = mensagemDeErro(e, 'Não foi possível carregar a sala.')
   }
@@ -203,8 +203,12 @@ const secundario = 'text-sm font-medium px-4 py-2 rounded-lg border border-line 
                   <input id="nome" v-model="form.nome" type="text" maxlength="120" placeholder="Ex.: Sala Aurora" :class="[campo, borda('nome')]" />
                   <p v-if="erros.nome" data-testid="erro-nome" class="text-xs text-alert mt-1">{{ erros.nome }}</p>
                 </div>
-                <div class="md:col-span-8">
-                  <label for="localizacao" :class="rotulo">Localização</label>
+                <div class="md:col-span-4">
+                  <label for="escritorio" :class="rotulo">Escritório</label>
+                  <input id="escritorio" v-model="form.escritorio" type="text" maxlength="120" placeholder="Ex.: Matriz" :class="[campo, 'border-line focus:border-secondary']" />
+                </div>
+                <div class="md:col-span-4">
+                  <label for="localizacao" :class="rotulo">Andar / localização</label>
                   <input id="localizacao" v-model="form.localizacao" type="text" maxlength="120" placeholder="Ex.: 2º andar, bloco B" :class="[campo, borda('localizacao')]" />
                   <p v-if="erros.localizacao" data-testid="erro-localizacao" class="text-xs text-alert mt-1">{{ erros.localizacao }}</p>
                 </div>

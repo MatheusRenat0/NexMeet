@@ -80,3 +80,27 @@ def picos(db: Session, de: date, ate: date) -> dict:
         "horas": [{"rotulo": f"{h:02d}h", "total": horas[h]} for h in range(primeira, ultima + 1)],
         "dias": [{"rotulo": n, "total": dias[i]} for i, n in enumerate(nomes)],
     }
+
+
+def base(db: Session, de: date, ate: date) -> dict:
+    """Linhas do período para a tela filtrar e agregar. Sem e-mails de participantes."""
+    horario = repo.horario(db)
+    feriados = {f.data for f in repo.feriados(db)}
+    reservas = []
+    for r in _periodo(db, de, ate):
+        inicio = para_local(r.inicio)
+        if not de <= inicio.date() <= ate:
+            continue
+        reservas.append({
+            "id": r.id, "sala_id": r.sala_id, "sala": r.sala.nome, "escritorio": r.sala.escritorio,
+            "andar": r.sala.localizacao, "organizador": r.usuario.nome, "motivo": r.motivo,
+            "data": inicio.date(), "hora": inicio.hour,
+            "minutos": round((r.fim - r.inicio).total_seconds() / 60), "status": r.status,
+        })
+    return {
+        "reservas": reservas,
+        "salas": [{"id": s.id, "nome": s.nome, "escritorio": s.escritorio, "andar": s.localizacao}
+                  for s in _salas_ativas(db)],
+        "dias_uteis": sum(1 for i in range((ate - de).days + 1) if de + timedelta(days=i) not in feriados),
+        "horas_por_dia": _horas(datetime.combine(de, horario.abertura), datetime.combine(de, horario.fechamento)),
+    }

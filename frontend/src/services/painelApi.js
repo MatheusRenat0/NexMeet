@@ -3,9 +3,7 @@ import { api } from './api'
 const dados = async (chamada) => (await chamada).data
 
 export const dashboardService = {
-  kpis: (params) => dados(api.get('/dashboard/kpis', { params })),
-  ranking: (params) => dados(api.get('/dashboard/ranking-salas', { params })),
-  picos: (params) => dados(api.get('/dashboard/picos', { params })),
+  base: (params) => dados(api.get('/dashboard/base', { params })),
 }
 
 export const notificacoesService = {

@@ -53,7 +53,7 @@ describe('SalaFormView', () => {
     await w.find('input[value="r1"]').setValue(true)
     await w.find('form').trigger('submit')
     await flushPromises()
-    expect(post).toHaveBeenCalledWith('/salas', { nome: 'Sala Cedro', capacidade: 4, localizacao: 'Térreo', executiva: false, recurso_ids: ['r1'] })
+    expect(post).toHaveBeenCalledWith('/salas', { nome: 'Sala Cedro', capacidade: 4, localizacao: 'Térreo', escritorio: '', executiva: false, recurso_ids: ['r1'] })
     expect(router.currentRoute.value.path).toBe('/salas/nova1/editar')
   })
 

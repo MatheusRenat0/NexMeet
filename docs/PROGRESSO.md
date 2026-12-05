@@ -42,7 +42,9 @@ Base: plano de execução da auditoria (ondas 0 a 7). Decisões Q1 a Q6 ainda n�
 - Visões mensal, semanal e diária (FullCalendar), filtro por sala, legenda e arrastar/redimensionar com confirmação.
 - `python -m app.seed` gera dados de teste.
 
-## Pendências
+## Dashboard com filtros
+- Baseado no relatório de referência enviado: resumo, indicadores, categorias por motivo, padrões, ranking, organizadores e salas subutilizadas, com filtros.
+- Campo `escritorio` nas salas. Importação de planilha não foi incluída; exportação PDF/Excel fica para a etapa de relatórios.
 - SMTP: adiado a pedido do usuário.
 - Filtro por setor (RF-22): não existe o campo.
 - Tempo real por WebSocket (RF-30) e fila externa (RNF-02).

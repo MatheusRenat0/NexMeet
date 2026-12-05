@@ -34,6 +34,9 @@ USUARIOS = [
     ("Diego Martins", "diego", Perfil.VISITANTE),
 ]
 
+ESCRITORIOS = {"Sala Aurora": "Matriz", "Sala Horizonte": "Matriz", "Auditório Nex": "Matriz",
+               "Sala Atlântico": "Filial Paulista", "Sala Cedro": "Filial Paulista", "Sala Safira": "Filial Paulista"}
+
 # nome, capacidade, localização, executiva, status, recursos, peso (frequência de uso)
 SALAS = [
     ("Sala Aurora", 8, "1º andar", False, StatusSala.DISPONIVEL, ["Projetor", "Quadro", "Webcam"], 10),
@@ -46,7 +49,8 @@ SALAS = [
 
 MOTIVOS = ["Planejamento semanal", "Daily do time", "Demo para cliente", "Entrevista técnica", "Retrospectiva",
            "Alinhamento comercial", "Treinamento de onboarding", "Revisão de orçamento", "Workshop de design",
-           "Reunião de diretoria", "1:1", "Kickoff de projeto"]
+           "Reunião de diretoria", "1:1", "Kickoff de projeto",
+           "Reunião com cliente", "Reunião com fornecedor", "Reunião interna", "Apresentação de resultados"]
 
 
 def fixo(chave: str) -> uuid.UUID:
@@ -95,7 +99,7 @@ def criar(db: Session, senha: str) -> int:
     salas = []
     for nome, capacidade, local, executiva, status, itens, peso in SALAS:
         sala = Sala(id=fixo(f"sala/{nome}"), nome=nome, capacidade=capacidade, localizacao=local,
-                    executiva=executiva, status=status, recursos=[recursos[i] for i in itens if i in recursos])
+                    executiva=executiva, status=status, escritorio=ESCRITORIOS[nome], recursos=[recursos[i] for i in itens if i in recursos])
         db.add(sala)
         salas.append((sala, peso))
 
@@ -163,6 +167,7 @@ def criar(db: Session, senha: str) -> int:
 def main() -> None:
     parser = argparse.ArgumentParser(prog="app.seed")
     parser.add_argument("--remover", action="store_true")
+    parser.add_argument("--senha", help="senha das contas de teste (mínimo de 8 caracteres)")
     args = parser.parse_args()
     if settings.environment != "development":
         sys.exit("Dados de teste só podem ser usados em desenvolvimento.")
@@ -173,7 +178,9 @@ def main() -> None:
             db.commit()
             print("Dados de teste removidos.")
             return
-        senha = secrets.token_urlsafe(9)  # nenhuma senha fica no código
+        senha = args.senha or secrets.token_urlsafe(9)  # nenhuma senha fica no código
+        if len(senha) < 8:
+            sys.exit("A senha precisa ter ao menos 8 caracteres.")
         total = criar(db, senha)
         db.commit()
     print(f"{len(USUARIOS)} usuários, {len(SALAS)} salas e {total} reservas de teste criados.")

@@ -29,6 +29,7 @@ class SalaSaida(BaseModel):
     nome: str
     capacidade: int
     localizacao: str
+    escritorio: str
     executiva: bool
     status: StatusSala
     recursos: list[RecursoSaida]
@@ -39,6 +40,7 @@ class SalaDados(BaseModel):
     nome: Texto
     capacidade: int = Field(ge=1, le=10000)
     localizacao: Texto
+    escritorio: Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)] = ""
     executiva: bool = False
     recurso_ids: list[uuid.UUID] = []
 

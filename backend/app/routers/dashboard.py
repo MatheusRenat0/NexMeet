@@ -34,3 +34,8 @@ def ranking(p=Depends(periodo), db: Session = Depends(get_db)):
 @router.get("/picos")
 def picos(p=Depends(periodo), db: Session = Depends(get_db)):
     return service.picos(db, *p)
+
+
+@router.get("/base")
+def base(p=Depends(periodo), db: Session = Depends(get_db)):
+    return service.base(db, *p)
