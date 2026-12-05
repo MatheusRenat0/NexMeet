@@ -62,6 +62,32 @@ describe('DashboardView', () => {
     expect(consultas.at(-1)[1].params.de).toBe('2020-01-01')
   })
 
+  it('exporta com o período e os filtros da tela', async () => {
+    URL.createObjectURL = vi.fn(() => 'blob:x')
+    URL.revokeObjectURL = vi.fn()
+    const clique = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    const w = await montar('Administrador')
+    await w.find('#f-busca').setValue('aurora')
+    await w.find('[data-testid="exportar-pdf"]').trigger('click')
+    await flushPromises()
+    const [url, opcoes] = api.get.mock.calls.at(-1)
+    expect(url).toBe('/relatorios/reservas.pdf')
+    expect(Object.keys(opcoes.params)).toEqual(['de', 'ate', 'busca'])
+    expect(clique).toHaveBeenCalled()
+  })
+
+  it('mostra o motivo quando a exportação falha', async () => {
+    const w = await montar('Administrador')
+    api.get.mockRejectedValue({ response: { data: new Blob(['{"detail":"Reduza o período."}']) } })
+    await w.find('[data-testid="exportar-xlsx"]').trigger('click')
+    await vi.waitFor(() => expect(w.find('[data-testid="erro-api"]').text()).toContain('Reduza'))
+  })
+
+  it('coordenador vê o painel, mas não exporta', async () => {
+    const w = await montar('Coordenador')
+    expect(w.find('[data-testid="exportar-pdf"]').exists()).toBe(false)
+  })
+
   it('colaborador vê só a agenda', async () => {
     const w = await montar('Colaborador')
     expect(w.find('[data-testid="filtros"]').exists()).toBe(false)

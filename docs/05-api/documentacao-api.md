@@ -95,6 +95,8 @@ Todas as rotas do dashboard exigem `de` e `ate`, para Administrador e Coordenado
 | GET | `/relatorios/reservas.pdf` | Exporta relatório em PDF |
 | GET | `/relatorios/reservas.xlsx` | Exporta relatório em Excel |
 
+Somente Administrador. Parâmetros: `de` e `ate` (obrigatórios) e, opcionais, `categoria`, `escritorio`, `andar`, `sala`, `organizador`, `motivo`, `busca`. Limite de 5000 linhas.
+
 ## Auditoria — `/auditoria`
 | Método | Rota | Descrição | Perfil |
 |---|---|---|---|

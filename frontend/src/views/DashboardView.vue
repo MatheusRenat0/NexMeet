@@ -3,10 +3,10 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import DateField from '../components/DateField.vue'
 import GraficoBarras from '../components/GraficoBarras.vue'
 import SelectField from '../components/SelectField.vue'
-import { dashboardService, reservasService } from '../services'
+import { dashboardService, relatoriosService, reservasService } from '../services'
 import { mensagemDeErro } from '../services/api'
 import { formatarData } from '../services/mockData'
-import { perfilPermitido, PODE_APROVAR } from '../services/permissoes'
+import { perfilPermitido, PODE_APROVAR, SOMENTE_ADMIN } from '../services/permissoes'
 import { CATEGORIAS, FILTROS_VAZIOS, calcular, resumoDoPeriodo } from '../services/relatorio'
 import { useAuthStore } from '../stores/auth'
 
@@ -25,6 +25,21 @@ const base = ref(null)
 const proximas = ref([])
 const erro = ref('')
 const modoLocal = ref('escritorio')
+// US-11: a exportação é do Administrador.
+const podeExportar = computed(() => perfilPermitido(auth.perfil, SOMENTE_ADMIN))
+const exportando = ref('')
+
+async function exportar(formato) {
+  exportando.value = formato
+  erro.value = ''
+  try {
+    await relatoriosService.baixar(formato, { ...periodo }, { ...filtros })
+  } catch (e) {
+    erro.value = mensagemDeErro(e, 'Não foi possível gerar o relatório.')
+  } finally {
+    exportando.value = ''
+  }
+}
 
 let pedido = 0
 async function carregarBase() {
@@ -117,8 +132,20 @@ const th = 'px-4 py-3 font-medium'
 
 <template>
   <section>
-    <h1 class="text-2xl font-bold font-[family-name:var(--font-heading)] text-fg">Dashboard</h1>
-    <p class="text-sm text-muted mb-6">Utilização das salas de reunião.</p>
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <div>
+        <h1 class="text-2xl font-bold font-[family-name:var(--font-heading)] text-fg">Dashboard</h1>
+        <p class="text-sm text-muted">Utilização das salas de reunião.</p>
+      </div>
+      <div v-if="podeExportar" class="flex gap-3">
+        <button type="button" :disabled="!!exportando" class="text-sm font-semibold px-4 py-2 rounded-lg border border-line text-fg hover:bg-hover disabled:opacity-60" data-testid="exportar-xlsx" @click="exportar('xlsx')">
+          {{ exportando === 'xlsx' ? 'Gerando...' : 'Exportar Excel' }}
+        </button>
+        <button type="button" :disabled="!!exportando" class="bg-primary hover:bg-primary/90 disabled:opacity-60 text-white text-sm font-semibold rounded-lg px-4 py-2" data-testid="exportar-pdf" @click="exportar('pdf')">
+          {{ exportando === 'pdf' ? 'Gerando...' : 'Exportar PDF' }}
+        </button>
+      </div>
+    </div>
     <p v-if="erro" class="text-sm text-alert mb-4" role="alert" data-testid="erro-api">{{ erro }}</p>
 
     <template v-if="gestor">
