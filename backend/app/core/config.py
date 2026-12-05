@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 30
     refresh_token_expire_days: int = 7
     recuperacao_expire_minutes: int = 30
+    login_max_falhas: int = 5
+    login_janela_minutos: int = 15
 
     cors_origins: list[str] = ["http://localhost:5173"]
     frontend_url: str = "http://localhost:5173"
@@ -44,9 +46,10 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def exigir_segredo_fora_de_desenvolvimento(self):
-        if self.environment != "development" and self.jwt_secret_key == DEV_JWT_SECRET:
+        fraco = self.jwt_secret_key == DEV_JWT_SECRET or len(self.jwt_secret_key) < 32
+        if self.environment != "development" and fraco:
             raise ValueError(
-                "JWT_SECRET_KEY deve ser definido fora do ambiente de desenvolvimento"
+                "Fora de desenvolvimento, defina JWT_SECRET_KEY com ao menos 32 caracteres"
             )
         return self
 

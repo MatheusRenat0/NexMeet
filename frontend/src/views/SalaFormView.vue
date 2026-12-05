@@ -1,9 +1,11 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
+import DateField from '../components/DateField.vue'
 import { salasService } from '../services'
 import { validarSala } from '../services/salasApi'
 import { mensagemDeErro } from '../services/api'
+import { formatarData } from '../services/mockData'
 
 const MAX_FOTOS = 10
 const MAX_BYTES = 5 * 1024 * 1024
@@ -37,6 +39,29 @@ const confirmando = ref(null) // 'excluir' | 'inativar'
 const pendentes = ref([]) // fotos escolhidas no cadastro, enviadas depois de criar a sala
 const erroFoto = ref('')
 const arrastando = ref(false)
+const manutencoes = ref([])
+const periodo = reactive({ inicio: '', fim: '', motivo: '' })
+const hoje = formatarData(new Date())
+const porExtenso = (iso) => iso.split('-').reverse().join('/')
+
+function agendar() {
+  if (!periodo.inicio || !periodo.fim || periodo.fim < periodo.inicio) {
+    erros.value = { geral: 'Informe o início e o fim do período de manutenção.' }
+    return
+  }
+  executar(async () => {
+    const nova = await salasService.agendarManutencao(id, { ...periodo })
+    manutencoes.value = await salasService.manutencoes(id)
+    Object.assign(periodo, { inicio: '', fim: '', motivo: '' })
+    if (nova.reservas_afetadas) aviso.value = `${nova.reservas_afetadas} reserva(s) no período precisam ser remanejadas.`
+  })
+}
+
+const desagendar = (manutencaoId) =>
+  executar(async () => {
+    await salasService.removerManutencao(id, manutencaoId)
+    manutencoes.value = manutencoes.value.filter((m) => m.id !== manutencaoId)
+  })
 
 const pronto = computed(() => !falhaCarga.value && (!id || sala.value))
 const nomesSelecionados = computed(() => recursos.value.filter((r) => form.recurso_ids.includes(r.id)).map((r) => r.nome))
@@ -61,6 +86,7 @@ onMounted(async () => {
     recursos.value = await salasService.recursos()
     if (!id) return
     sala.value = await salasService.obter(id)
+    manutencoes.value = await salasService.manutencoes(id).catch(() => [])
     const { nome, capacidade, localizacao, escritorio, executiva } = sala.value
     Object.assign(form, { nome, capacidade, localizacao, escritorio, executiva, recurso_ids: sala.value.recursos.map((r) => r.id) })
   } catch (e) {
@@ -284,6 +310,32 @@ const secundario = 'text-sm font-medium px-4 py-2 rounded-lg border border-line 
                   <button type="button" :disabled="ocupado" class="absolute top-1 right-1 text-xs bg-black/60 text-white rounded px-2 py-1" @click="tirarPendente(i)">Remover</button>
                 </li>
               </template>
+            </ul>
+          </div>
+
+          <div v-if="id" :class="cartao">
+            <h2 :class="titulo">Manutenção programada</h2>
+            <p :class="ajuda">A sala não aceita reservas nos dias do período.</p>
+            <form class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end" data-testid="form-manutencao" novalidate @submit.prevent="agendar">
+              <div class="md:col-span-3">
+                <label for="man-inicio" :class="rotulo">Início</label>
+                <DateField id="man-inicio" v-model="periodo.inicio" :min="hoje" />
+              </div>
+              <div class="md:col-span-3">
+                <label for="man-fim" :class="rotulo">Fim</label>
+                <DateField id="man-fim" v-model="periodo.fim" :min="periodo.inicio || hoje" />
+              </div>
+              <div class="md:col-span-4">
+                <label for="man-motivo" :class="rotulo">Motivo</label>
+                <input id="man-motivo" v-model="periodo.motivo" type="text" maxlength="255" placeholder="Opcional" :class="[campo, 'border-line']" />
+              </div>
+              <div class="md:col-span-2"><button type="submit" :disabled="ocupado" class="w-full" :class="secundario">Agendar</button></div>
+            </form>
+            <ul v-if="manutencoes.length" class="divide-y divide-line mt-4">
+              <li v-for="m in manutencoes" :key="m.id" data-testid="periodo-manutencao" class="flex flex-wrap items-center justify-between gap-3 py-2.5 text-sm">
+                <span class="text-fg">{{ porExtenso(m.inicio) }} a {{ porExtenso(m.fim) }}<template v-if="m.motivo"> · {{ m.motivo }}</template><span v-if="m.reservas_afetadas" class="text-alert"> · {{ m.reservas_afetadas }} reserva(s) a remanejar</span></span>
+                <button type="button" :disabled="ocupado" class="text-xs font-medium text-muted hover:text-alert" data-testid="remover-manutencao" @click="desagendar(m.id)">Remover</button>
+              </li>
             </ul>
           </div>
 

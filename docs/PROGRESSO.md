@@ -50,9 +50,7 @@ Base: plano de execução da auditoria (ondas 0 a 7). Decisões Q1 a Q6 ainda n�
 - Tempo real por WebSocket (RF-30) e fila externa (RNF-02).
 - E-mail ainda não testado com um servidor SMTP real.
 - Reservas por setor: não existe o campo.
-- Manutenção é um status ligado/desligado; RF-11 fala em período (falta modelar datas).
 - Configurar SMTP em produção.
-- Limite de tentativas de login.
 - Política de senha oficial (hoje: mínimo de 8 caracteres).
 - Tokens ficam no storage do navegador; avaliar cookie HttpOnly antes de produção.
 
@@ -60,6 +58,12 @@ Base: plano de execução da auditoria (ondas 0 a 7). Decisões Q1 a Q6 ainda n�
 - Exportação PDF e Excel a partir do dashboard, com os mesmos filtros (RF-26, RF-27).
 - Gerados na própria requisição; a fila (RNF-02) continua pendente.
 
+## Auditoria, segurança e entrega
+- Tela e API de auditoria; limite de tentativas de login; manutenção por período.
+- Docker para o sistema completo e GitHub Actions.
+- Correção: o `requirements.txt` ainda fixava versões antigas; agora fixa as atualizadas.
+
 ## Próximas etapas
-1. Consulta de auditoria.
-2. Docker completo, CI e deploy.
+1. SMTP (adiado pelo usuário) e publicação com HTTPS e backup.
+2. Tokens em cookie HttpOnly e política de senha.
+3. Se necessário: WebSocket, fila e cache. Filtro por setor depende de definição.

@@ -79,6 +79,8 @@ def _periodo(db: Session, sala_id, dia: date, inicio: time, fim: time, ignorar=N
     feriado = repo.feriado_em(db, dia)
     if feriado:  # RN-03
         raise HTTPException(400, f"{quando} é feriado ({feriado.descricao}).")
+    if salas_repo.manutencao_no_dia(db, sala_id, dia):  # RN-04, RF-11
+        raise HTTPException(409, f"A sala estará em manutenção em {quando}.")
     de, ate = para_utc(dia, inicio), para_utc(dia, fim)
     if de < agora():
         raise HTTPException(400, "Não é possível reservar um horário que já passou.")

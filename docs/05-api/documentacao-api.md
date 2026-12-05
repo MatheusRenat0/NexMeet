@@ -48,6 +48,8 @@
 | DELETE | `/salas/{id}` | Exclui sala sem reservas (RN-14) | Administrador |
 | POST | `/salas/{id}/fotos` | Envia foto (multipart `arquivo`; JPG, PNG, WebP; 5 MB) | Administrador |
 | DELETE | `/salas/{id}/fotos/{foto_id}` | Remove foto | Administrador |
+| GET / POST | `/salas/{id}/manutencoes` | Lista / agenda manutenção por período | Todos / Administrador |
+| DELETE | `/salas/{id}/manutencoes/{manutencao_id}` | Remove período | Administrador |
 | GET | `/recursos` | Lista recursos disponíveis | Todos |
 | GET | `/salas/{id}/disponibilidade` | Consulta horários livres | Todos |
 
@@ -101,6 +103,8 @@ Somente Administrador. Parâmetros: `de` e `ate` (obrigatórios) e, opcionais, `
 | Método | Rota | Descrição | Perfil |
 |---|---|---|---|
 | GET | `/auditoria` | Lista logs (filtros: entidade, usuário, período) | Administrador |
+
+Filtros: `de`, `ate`, `entidade`, `acao`, `usuario_id`, `page`, `page_size`. Login: após 5 falhas para o mesmo e-mail e IP, responde 429 por 15 minutos.
 
 ## WebSocket
 | Canal | Descrição |

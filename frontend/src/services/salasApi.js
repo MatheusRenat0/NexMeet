@@ -19,6 +19,9 @@ export const salasService = {
   manutencao: (id, em_manutencao) => um(api.patch(`/salas/${id}/manutencao`, { em_manutencao })),
   ativar: (id, ativa) => um(api.patch(`/salas/${id}/ativar`, { ativa })),
   excluir: (id) => api.delete(`/salas/${id}`),
+  manutencoes: async (id) => (await api.get(`/salas/${id}/manutencoes`)).data,
+  agendarManutencao: async (id, periodo) => (await api.post(`/salas/${id}/manutencoes`, periodo)).data,
+  removerManutencao: (id, manutencaoId) => api.delete(`/salas/${id}/manutencoes/${manutencaoId}`),
   adicionarFoto(id, arquivo) {
     const corpo = new FormData()
     corpo.append('arquivo', arquivo)

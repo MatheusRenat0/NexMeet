@@ -53,6 +53,12 @@ const secoesBase = [
         icone: ['M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2', 'M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8', 'M23 21v-2a4 4 0 0 0-3-3.87', 'M16 3.13a4 4 0 0 1 0 7.75'],
       },
       {
+        to: '/auditoria',
+        roles: SOMENTE_ADMIN,
+        label: 'Auditoria',
+        icone: ['M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2', 'M9 3h6v4H9z', 'M9 14l2 2 4-4'],
+      },
+      {
         to: '/configuracoes',
         roles: SOMENTE_ADMIN,
         label: 'Configurações',

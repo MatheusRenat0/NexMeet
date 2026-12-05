@@ -31,6 +31,10 @@ export const relatoriosService = {
   },
 }
 
+export const auditoriaService = {
+  listar: (params) => dados(api.get('/auditoria', { params })),
+}
+
 export const notificacoesService = {
   listar: () => dados(api.get('/notificacoes')),
   ler: (id) => api.patch(`/notificacoes/${id}/lida`),

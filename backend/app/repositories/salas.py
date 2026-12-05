@@ -1,9 +1,10 @@
 import uuid
+from datetime import date
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import Acao, LogAuditoria, Recurso, Reserva, Sala, StatusReserva, StatusSala, Usuario, agora
+from app.models import Acao, LogAuditoria, Manutencao, Recurso, Reserva, Sala, StatusReserva, StatusSala, Usuario, agora
 
 
 def por_id(db: Session, sala_id: uuid.UUID, travar: bool = False) -> Sala | None:
@@ -36,4 +37,23 @@ def registrar(db: Session, autor: Usuario, sala: Sala, acao: Acao, descricao: st
     db.add(LogAuditoria(
         usuario_id=autor.id, entidade="sala", entidade_id=sala.id,
         acao=acao, detalhes={"descricao": descricao},
+    ))
+
+
+def manutencoes(db: Session, sala_id: uuid.UUID, a_partir_de: date) -> list[Manutencao]:
+    consulta = select(Manutencao).where(Manutencao.sala_id == sala_id, Manutencao.fim >= a_partir_de)
+    return list(db.scalars(consulta.order_by(Manutencao.inicio)))
+
+
+def manutencao_no_dia(db: Session, sala_id: uuid.UUID, dia: date) -> Manutencao | None:
+    consulta = select(Manutencao).where(
+        Manutencao.sala_id == sala_id, Manutencao.inicio <= dia, Manutencao.fim >= dia
+    )
+    return db.scalars(consulta.limit(1)).first()
+
+
+def reservas_entre(db: Session, sala_id: uuid.UUID, de, ate) -> int:
+    return db.scalar(select(func.count()).select_from(Reserva).where(
+        Reserva.sala_id == sala_id, Reserva.status != StatusReserva.CANCELADA,
+        Reserva.inicio < ate, Reserva.fim > de, Reserva.fim > agora(),
     ))

@@ -8,7 +8,7 @@
 4. Em `backend/`, com o venv ativo:
 
 ```
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 alembic upgrade head
 python -m app.cli criar-admin voce@empresa.com "Seu Nome"
 uvicorn app.main:app --reload
