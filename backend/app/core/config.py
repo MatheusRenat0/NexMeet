@@ -1,25 +1,26 @@
 from pydantic import model_validator
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEV_JWT_SECRET = "dev-secret-troque-em-producao"
 
 
 class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
     app_name: str = "NexMeet API"
     environment: str = "development"
 
     jwt_secret_key: str = DEV_JWT_SECRET
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
+    refresh_token_expire_days: int = 7
+    recuperacao_expire_minutes: int = 30
 
     cors_origins: list[str] = ["http://localhost:5173"]
+    frontend_url: str = "http://localhost:5173"
 
     # A senha vem do .env; o padrão não carrega segredo.
     database_url: str = "mysql+pymysql://nexmeet@127.0.0.1:3307/nexmeet?charset=utf8mb4"
-
-    class Config:
-        env_file = ".env"
-        extra = "ignore"
 
     @model_validator(mode="after")
     def exigir_segredo_fora_de_desenvolvimento(self):

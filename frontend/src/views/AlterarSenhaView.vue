@@ -23,7 +23,7 @@ async function enviar() {
 
   salvando.value = true
   try {
-    await alterarSenha({ email: auth.email, ...form })
+    await alterarSenha({ ...form })
     const eraObrigatoria = auth.trocarSenha
     auth.senhaAlterada()
     if (eraObrigatoria) {
@@ -45,7 +45,6 @@ async function enviar() {
   <section>
     <div class="flex items-center gap-3 mb-1">
       <h1 class="text-2xl font-bold font-[family-name:var(--font-heading)] text-fg">Alterar senha</h1>
-      <span class="text-[11px] font-medium rounded-full px-2 py-0.5 bg-accent-soft text-accent" title="A alteração é simulada e some ao recarregar a página">Demonstração</span>
     </div>
     <p class="text-sm text-muted mb-8">Use uma senha que você não utiliza em outros serviços.</p>
 

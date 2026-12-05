@@ -1,59 +1,65 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
-import axios from 'axios'
+import { api } from '../services/api'
 import { useAuthStore } from './auth'
 
-vi.mock('axios')
+const resposta = (usuario = {}) => ({
+  data: {
+    access_token: 'tok',
+    refresh_token: 'ref',
+    usuario: { nome: 'Ana', email: 'a@b.com', perfil: 'coordenador', trocar_senha: false, ...usuario },
+  },
+})
 
 describe('store de autenticação', () => {
   beforeEach(() => {
     localStorage.clear()
     sessionStorage.clear()
     setActivePinia(createPinia())
-    vi.resetAllMocks()
+    vi.restoreAllMocks()
+    vi.spyOn(api, 'post').mockResolvedValue(resposta())
   })
 
   it('começa não autenticado sem token salvo', () => {
     expect(useAuthStore().isAuthenticated).toBe(false)
   })
 
-  it('restaura o token salvo no localStorage', () => {
-    localStorage.setItem('nexmeet_token', 'abc')
-    const auth = useAuthStore()
-    expect(auth.token).toBe('abc')
-    expect(auth.isAuthenticated).toBe(true)
-  })
-
-  it('login sem "lembrar de mim" usa sessionStorage', async () => {
-    axios.post.mockResolvedValue({ data: { access_token: 'tok' } })
+  it('sem "lembrar de mim" usa sessionStorage e traz o perfil da API', async () => {
     const auth = useAuthStore()
     await auth.login('a@b.com', '123', false)
-    expect(auth.isAuthenticated).toBe(true)
-    expect(auth.email).toBe('a@b.com')
+    expect(auth.perfil).toBe('Coordenador')
     expect(sessionStorage.getItem('nexmeet_token')).toBe('tok')
     expect(localStorage.getItem('nexmeet_token')).toBeNull()
   })
 
-  it('login com "lembrar de mim" usa localStorage', async () => {
-    axios.post.mockResolvedValue({ data: { access_token: 'tok' } })
+  it('com "lembrar de mim" usa localStorage e restaura ao recarregar', async () => {
     await useAuthStore().login('a@b.com', '123', true)
-    expect(localStorage.getItem('nexmeet_token')).toBe('tok')
+    setActivePinia(createPinia())
+    const recarregada = useAuthStore()
+    expect(recarregada.token).toBe('tok')
+    expect(recarregada.perfil).toBe('Coordenador')
+  })
+
+  it('marca a troca de senha obrigatória', async () => {
+    api.post.mockResolvedValue(resposta({ trocar_senha: true }))
+    const auth = useAuthStore()
+    await auth.login('a@b.com', '123')
+    expect(auth.trocarSenha).toBe(true)
   })
 
   it('login com erro propaga a exceção e não autentica', async () => {
-    axios.post.mockRejectedValue(new Error('401'))
+    api.post.mockRejectedValue(new Error('401'))
     const auth = useAuthStore()
     await expect(auth.login('a@b.com', 'x')).rejects.toThrow()
     expect(auth.isAuthenticated).toBe(false)
   })
 
-  it('logout limpa estado e armazenamento', async () => {
-    axios.post.mockResolvedValue({ data: { access_token: 'tok' } })
+  it('logout revoga no servidor e limpa o armazenamento', async () => {
     const auth = useAuthStore()
     await auth.login('a@b.com', '123', true)
     auth.logout()
-    expect(auth.isAuthenticated).toBe(false)
-    expect(localStorage.getItem('nexmeet_token')).toBeNull()
-    expect(sessionStorage.getItem('nexmeet_token')).toBeNull()
+    expect(api.post).toHaveBeenLastCalledWith('/auth/logout', null, { headers: { Authorization: 'Bearer tok' } })
+    expect(auth.perfil).toBeNull()
+    for (const k of ['nexmeet_token', 'nexmeet_refresh', 'nexmeet_user']) expect(localStorage.getItem(k)).toBeNull()
   })
 })

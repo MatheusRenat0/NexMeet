@@ -3,12 +3,10 @@ import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { useRouter, RouterLink } from 'vue-router'
 import SelectField from '../components/SelectField.vue'
 import { usuariosService } from '../services'
-import { useAuthStore } from '../stores/auth'
 import { validarUsuario, SENHA_MINIMA } from '../services/usuarios'
-import { PERFIS } from '../services/mockUsuarios'
+import { TODOS as PERFIS } from '../services/permissoes'
 
 const router = useRouter()
-const auth = useAuthStore()
 
 const usuarios = ref([])
 const form = reactive({ nome: '', email: '', perfil: '', senha: '', confirmarSenha: '' })
@@ -26,7 +24,8 @@ const DESCRICAO = {
 const opcoesPerfil = PERFIS.map((p) => ({ value: p, label: p, descricao: DESCRICAO[p] }))
 
 onMounted(async () => {
-  usuarios.value = await usuariosService.listar()
+  // Só para avisar e-mail repetido antes do envio; quem garante é a API.
+  usuarios.value = await usuariosService.listar().catch(() => [])
 })
 
 function validar() {
@@ -45,7 +44,7 @@ async function enviar() {
 
   salvando.value = true
   try {
-    await usuariosService.criar({ ...form }, auth.nome || auth.email)
+    await usuariosService.criar({ ...form })
     router.push('/usuarios')
   } catch (e) {
     erros.value = e.erros ?? { geral: 'Não foi possível cadastrar o usuário.' }
@@ -64,7 +63,6 @@ const rotulo = 'block text-xs font-medium text-muted mb-1.5 uppercase tracking-w
   <section>
     <div class="flex items-center gap-3 mb-1">
       <h1 class="text-2xl font-bold font-[family-name:var(--font-heading)] text-fg">Novo usuário</h1>
-      <span class="text-[11px] font-medium rounded-full px-2 py-0.5 bg-accent-soft text-accent" title="O cadastro é simulado e some ao recarregar a página">Demonstração</span>
     </div>
     <p class="text-sm text-muted mb-8">Cadastre uma pessoa e defina o perfil de acesso.</p>
 

@@ -1,13 +1,11 @@
 import { defineStore } from 'pinia'
-import axios from 'axios'
-import { autenticarDemo } from '../services/contasDemo'
+import { api, configurarSessao } from '../services/api'
+import { paraRotulo } from '../services/perfis'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
 const STORAGE_KEY = 'nexmeet_token'
+const REFRESH_KEY = 'nexmeet_refresh'
 const USER_KEY = 'nexmeet_user'
-
-// O login real do backend ainda só conhece o administrador (C-05 pendente).
-const PERFIL_PADRAO_API = 'Administrador'
+const CHAVES = [STORAGE_KEY, REFRESH_KEY, USER_KEY]
 
 function readStored(key) {
   return localStorage.getItem(key) || sessionStorage.getItem(key)
@@ -39,12 +37,21 @@ export const useAuthStore = defineStore('auth', {
   },
 
   actions: {
+    _persistir(storage, { access_token, refresh_token, usuario }) {
+      this.token = access_token
+      this.email = usuario.email
+      this.nome = usuario.nome
+      this.perfil = paraRotulo(usuario.perfil)
+      this.trocarSenha = usuario.trocar_senha
+      storage.setItem(STORAGE_KEY, access_token)
+      storage.setItem(REFRESH_KEY, refresh_token)
+      this._persistirUsuario()
+    },
+
     _persistirUsuario() {
       const storage = localStorage.getItem(STORAGE_KEY) ? localStorage : sessionStorage
-      storage.setItem(
-        USER_KEY,
-        JSON.stringify({ email: this.email, nome: this.nome, perfil: this.perfil, trocarSenha: this.trocarSenha }),
-      )
+      const { email, nome, perfil, trocarSenha } = this
+      storage.setItem(USER_KEY, JSON.stringify({ email, nome, perfil, trocarSenha }))
     },
 
     /**
@@ -54,25 +61,9 @@ export const useAuthStore = defineStore('auth', {
      * (localStorage); false: some ao fechar a aba (sessionStorage).
      */
     async login(email, senha, lembrarDeMim = false) {
-      const demo = autenticarDemo(email, senha)
-      if (demo) {
-        this.token = `demo.${demo.id}`
-        this.email = demo.email
-        this.nome = demo.nome
-        this.perfil = demo.perfil
-        this.trocarSenha = !!demo.trocarSenha
-      } else {
-        const response = await axios.post(`${API_URL}/api/v1/auth/login`, { email, senha })
-        this.token = response.data.access_token
-        this.email = email
-        this.nome = null
-        this.perfil = response.data.perfil || PERFIL_PADRAO_API
-        this.trocarSenha = !!response.data.must_change_password
-      }
-
-      const storage = lembrarDeMim ? localStorage : sessionStorage
-      storage.setItem(STORAGE_KEY, this.token)
-      this._persistirUsuario()
+      const { data } = await api.post('/auth/login', { email, senha })
+      this._limpar()
+      this._persistir(lembrarDeMim ? localStorage : sessionStorage, data)
     },
 
     /** Chamado após trocar a senha com sucesso: libera o uso normal do sistema. */
@@ -81,16 +72,37 @@ export const useAuthStore = defineStore('auth', {
       this._persistirUsuario()
     },
 
-    logout() {
+    _limpar() {
       this.token = null
       this.email = null
       this.nome = null
       this.perfil = null
       this.trocarSenha = false
-      for (const key of [STORAGE_KEY, USER_KEY]) {
+      for (const key of CHAVES) {
         localStorage.removeItem(key)
         sessionStorage.removeItem(key)
       }
+    },
+
+    logout() {
+      // Revoga a sessão no servidor (RF-03) sem travar a saída se a API estiver fora.
+      if (this.token) {
+        api.post('/auth/logout', null, { headers: { Authorization: `Bearer ${this.token}` } })?.catch(() => {})
+      }
+      this._limpar()
+    },
+
+    /** Liga o cliente HTTP a esta store (chamado uma vez no main.js). */
+    conectarApi(aoExpirar) {
+      configurarSessao({
+        tokens: () => ({ access: readStored(STORAGE_KEY), refresh: readStored(REFRESH_KEY) }),
+        renovada: (dados) =>
+          this._persistir(localStorage.getItem(REFRESH_KEY) ? localStorage : sessionStorage, dados),
+        expirada: () => {
+          this._limpar()
+          aoExpirar()
+        },
+      })
     },
   },
 })

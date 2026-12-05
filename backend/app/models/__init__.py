@@ -4,7 +4,7 @@ import uuid
 from datetime import date, datetime, timezone
 
 from sqlalchemy import JSON, CheckConstraint, Column, Enum, ForeignKey, Index, String, Table
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
 
@@ -63,8 +63,32 @@ class Usuario(ComId, Base):
     senha_hash: Mapped[str] = mapped_column(String(255))
     perfil: Mapped[Perfil] = mapped_column(enum_de(Perfil))
     ativo: Mapped[bool] = mapped_column(default=True)
+    trocar_senha: Mapped[bool] = mapped_column(default=False, server_default="0")
     criado_em: Mapped[datetime] = mapped_column(default=agora)
     atualizado_em: Mapped[datetime] = mapped_column(default=agora, onupdate=agora)
+
+
+class Sessao(ComId, Base):
+    """Uma por login. Guarda o hash do refresh token vigente; revogável (RF-03)."""
+
+    __tablename__ = "sessoes"
+
+    usuario_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("usuarios.id", ondelete="CASCADE"))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    expira_em: Mapped[datetime]
+    revogada_em: Mapped[datetime | None]
+    criado_em: Mapped[datetime] = mapped_column(default=agora)
+
+    usuario: Mapped[Usuario] = relationship()
+
+
+class TokenRecuperacao(ComId, Base):
+    __tablename__ = "tokens_recuperacao"
+
+    usuario_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("usuarios.id", ondelete="CASCADE"))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    expira_em: Mapped[datetime]
+    usado_em: Mapped[datetime | None]
 
 
 class Sala(ComId, Base):

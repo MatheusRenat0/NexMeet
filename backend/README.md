@@ -10,9 +10,12 @@
 ```
 pip install -r requirements.txt
 alembic upgrade head
+python -m app.cli criar-admin voce@empresa.com "Seu Nome"
 uvicorn app.main:app --reload
 pytest
 ```
+
+Recuperação de senha: ainda não há envio de e-mail. Em desenvolvimento, o link aparece no log do uvicorn.
 
 ## Windows com Controle de Aplicativo
 

@@ -2,16 +2,14 @@
 import { ref, reactive, watch, onMounted } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import SelectField from '../components/SelectField.vue'
-import { useAuthStore } from '../stores/auth'
 import { usuariosService } from '../services'
 import { validarUsuario } from '../services/usuarios'
-import { PERFIS } from '../services/mockUsuarios'
+import { TODOS as PERFIS } from '../services/permissoes'
 
 const route = useRoute()
 const router = useRouter()
-const auth = useAuthStore()
 
-const id = Number(route.params.id)
+const id = String(route.params.id)
 const usuarios = ref([])
 const usuario = ref(null)
 const naoEncontrado = ref(false)
@@ -53,7 +51,7 @@ async function enviar() {
 
   salvando.value = true
   try {
-    await usuariosService.editar(id, { ...form }, auth.nome || auth.email)
+    await usuariosService.editar(id, { ...form })
     router.push('/usuarios')
   } catch (e) {
     erros.value = e.erros ?? { geral: 'Não foi possível salvar as alterações.' }
@@ -86,7 +84,6 @@ const rotulo = 'block text-xs font-medium text-muted mb-1.5 uppercase tracking-w
           :class="usuario.ativo ? 'bg-accent-soft text-accent' : 'bg-alert/15 text-alert'"
           data-testid="status"
         >{{ usuario.ativo ? 'Ativo' : 'Inativo' }}</span>
-        <span class="text-[11px] font-medium rounded-full px-2 py-0.5 bg-accent-soft text-accent" title="A edição é simulada e some ao recarregar a página">Demonstração</span>
       </div>
       <p class="text-sm text-muted mb-8">Altere os dados e o perfil de acesso. Para ativar ou inativar, use a lista de usuários.</p>
 
@@ -121,7 +118,7 @@ const rotulo = 'block text-xs font-medium text-muted mb-1.5 uppercase tracking-w
 
       <!-- RF-08: histórico de alterações -->
       <h2 class="text-sm font-semibold text-fg mt-10 mb-3">Histórico de alterações</h2>
-      <p v-if="!historico.length" data-testid="historico-vazio" class="text-sm text-muted">Nenhuma alteração registrada nesta sessão.</p>
+      <p v-if="!historico.length" data-testid="historico-vazio" class="text-sm text-muted">Nenhuma alteração registrada.</p>
       <ul v-else class="divide-y divide-line border border-line rounded-xl bg-hover" data-testid="historico">
         <li v-for="(h, i) in historico" :key="i" class="px-5 py-3 text-sm flex flex-wrap items-baseline justify-between gap-2">
           <span class="text-fg">{{ h.descricao }}</span>

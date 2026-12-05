@@ -2,10 +2,8 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { usuariosService } from '../services'
-import { useAuthStore } from '../stores/auth'
-import { PERFIS } from '../services/mockUsuarios'
-
-const auth = useAuthStore()
+import { mensagemDeErro } from '../services/api'
+import { TODOS as PERFIS } from '../services/permissoes'
 
 const TAMANHO_PAGINA = 5
 
@@ -16,8 +14,14 @@ const status = ref('todos')
 const pagina = ref(1)
 const alvo = ref(null) // usuário aguardando confirmação
 
+const erro = ref('')
+
 onMounted(async () => {
-  usuarios.value = await usuariosService.listar()
+  try {
+    usuarios.value = await usuariosService.listar()
+  } catch (e) {
+    erro.value = mensagemDeErro(e, 'Não foi possível carregar os usuários.')
+  }
 })
 
 const filtrados = computed(() => {
@@ -44,10 +48,15 @@ const iniciais = (nome) =>
     .join('')
 
 async function confirmar() {
-  const atualizado = await usuariosService.alterarStatus(alvo.value.id, auth.nome || auth.email)
-  const i = usuarios.value.findIndex((u) => u.id === atualizado.id)
-  usuarios.value[i] = atualizado
+  const { id, ativo } = alvo.value
   alvo.value = null
+  erro.value = ''
+  try {
+    const atualizado = await usuariosService.alterarStatus(id, !ativo)
+    usuarios.value = usuarios.value.map((u) => (u.id === id ? atualizado : u))
+  } catch (e) {
+    erro.value = mensagemDeErro(e, 'Não foi possível alterar o status.')
+  }
 }
 
 function limpar() {
@@ -73,7 +82,7 @@ const entrada =
       </RouterLink>
     </div>
     <p class="text-sm text-muted mb-2">Gerencie quem tem acesso ao NexMeet.</p>
-    <p class="text-xs text-muted mb-4">Dados de demonstração — a integração com a API vem nas próximas fases.</p>
+    <p v-if="erro" class="text-sm text-alert mb-4" role="alert" data-testid="erro-api">{{ erro }}</p>
 
     <div class="flex flex-col md:flex-row gap-3 mb-5">
       <input v-model="busca" type="search" placeholder="Buscar por nome ou e-mail" aria-label="Buscar por nome ou e-mail" :class="[entrada, 'flex-1']" />

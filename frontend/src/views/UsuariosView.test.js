@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeEach } from 'vitest'
+import { instalarApiFalsa } from '../test/apiFalsa'
 import { mount, flushPromises, RouterLinkStub } from '@vue/test-utils'
 import UsuariosView from './UsuariosView.vue'
 import { createPinia } from 'pinia'
@@ -12,6 +13,9 @@ async function montar() {
 const linhas = (w) => w.findAll('[data-testid="usuario"]')
 
 describe('UsuariosView', () => {
+  let falsa
+  beforeEach(() => (falsa = instalarApiFalsa()))
+
   it('tem o botão Novo usuário apontando para o cadastro', async () => {
     const w = await montar()
     expect(w.findComponent(RouterLinkStub).props('to')).toBe('/usuarios/novo')
@@ -21,20 +25,18 @@ describe('UsuariosView', () => {
   it('lista a primeira página com 5 usuários e o resumo', async () => {
     const w = await montar()
     expect(linhas(w)).toHaveLength(5)
-    expect(w.find('[data-testid="resumo"]').text()).toContain('12 usuário(s)')
-    expect(w.find('[data-testid="resumo"]').text()).toContain('página 1 de 3')
+    expect(w.find('[data-testid="resumo"]').text()).toContain('6 usuário(s)')
+    expect(w.find('[data-testid="resumo"]').text()).toContain('página 1 de 2')
   })
 
   it('pagina para frente e para trás e desabilita os limites', async () => {
     const w = await montar()
     expect(w.find('[data-testid="anterior"]').attributes('disabled')).toBeDefined()
     await w.find('[data-testid="proxima"]').trigger('click')
-    expect(w.find('[data-testid="resumo"]').text()).toContain('página 2 de 3')
-    await w.find('[data-testid="proxima"]').trigger('click')
-    expect(linhas(w)).toHaveLength(2)
+    expect(linhas(w)).toHaveLength(1)
     expect(w.find('[data-testid="proxima"]').attributes('disabled')).toBeDefined()
     await w.find('[data-testid="anterior"]').trigger('click')
-    expect(w.find('[data-testid="resumo"]').text()).toContain('página 2 de 3')
+    expect(w.find('[data-testid="resumo"]').text()).toContain('página 1 de 2')
   })
 
   it('busca por nome ou e-mail e volta para a primeira página', async () => {
@@ -50,10 +52,10 @@ describe('UsuariosView', () => {
   it('filtra por perfil e por status', async () => {
     const w = await montar()
     await w.find('select[aria-label="Filtrar por perfil"]').setValue('Visitante')
-    expect(linhas(w)).toHaveLength(2)
+    expect(linhas(w)).toHaveLength(1)
     await w.find('select[aria-label="Filtrar por perfil"]').setValue('todos')
     await w.find('select[aria-label="Filtrar por status"]').setValue('inativo')
-    expect(linhas(w)).toHaveLength(2)
+    expect(linhas(w)).toHaveLength(1)
     linhas(w).forEach((l) => expect(l.find('[data-testid="status"]').text()).toBe('Inativo'))
   })
 
@@ -90,5 +92,14 @@ describe('UsuariosView', () => {
     await w.find('[data-testid="confirmar"]').trigger('click')
     await flushPromises()
     expect(linhas(w)[0].find('[data-testid="status"]').text()).toBe('Ativo')
+  })
+
+  it('mostra o motivo quando a API recusa a alteração', async () => {
+    const w = await montar()
+    falsa.patch.mockRejectedValue({ response: { data: { detail: 'Você não pode inativar a própria conta.' } } })
+    await linhas(w)[0].find('[data-testid="alternar"]').trigger('click')
+    await w.find('[data-testid="confirmar"]').trigger('click')
+    await flushPromises()
+    expect(w.find('[data-testid="erro-api"]').text()).toContain('própria conta')
   })
 })

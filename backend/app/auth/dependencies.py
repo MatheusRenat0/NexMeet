@@ -1,30 +1,52 @@
+"""Autenticação e RBAC, validados no backend em toda requisição (RNF-04, RNF-05)."""
+import uuid
+
 import jwt
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer
+from sqlalchemy.orm import Session
 
 from app.auth.jwt import decode_access_token
+from app.database.session import get_db
+from app.models import Perfil, Sessao, Usuario, agora
 
-# tokenUrl só indica ao Swagger onde obter o token (usado no botão "Authorize")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 
+NAO_AUTENTICADO = HTTPException(401, "Token inválido ou expirado", {"WWW-Authenticate": "Bearer"})
 
-def get_current_user(token: str = Depends(oauth2_scheme)) -> str:
-    """Extrai e valida o JWT do header Authorization. Retorna o `sub`
-    (e-mail do usuário) ou levanta 401 se o token for inválido/expirado.
 
-    TODO: quando o banco estiver conectado, trocar o retorno por uma
-    consulta real ao usuário (tabela `usuarios`) em vez de só o e-mail.
-    """
-    credentials_exception = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Token inválido ou expirado",
-        headers={"WWW-Authenticate": "Bearer"},
-    )
+def sessao_atual(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> Sessao:
     try:
-        payload = decode_access_token(token)
-        email: str | None = payload.get("sub")
-        if email is None:
-            raise credentials_exception
-        return email
-    except jwt.PyJWTError:
-        raise credentials_exception
+        dados = decode_access_token(token)
+        sessao = db.get(Sessao, uuid.UUID(dados["sid"]))
+    except (jwt.PyJWTError, ValueError):
+        raise NAO_AUTENTICADO
+    if (
+        sessao is None
+        or sessao.revogada_em is not None
+        or sessao.expira_em <= agora()
+        or str(sessao.usuario_id) != dados["sub"]
+        or not sessao.usuario.ativo  # RN-13
+    ):
+        raise NAO_AUTENTICADO
+    return sessao
+
+
+def usuario_autenticado(sessao: Sessao = Depends(sessao_atual)) -> Usuario:
+    """Qualquer usuário logado, mesmo com troca de senha pendente."""
+    return sessao.usuario
+
+
+def usuario_liberado(usuario: Usuario = Depends(usuario_autenticado)) -> Usuario:
+    if usuario.trocar_senha:
+        raise HTTPException(403, "Troque a senha temporária para continuar")
+    return usuario
+
+
+def exigir_perfil(*perfis: Perfil):
+    def verificar(usuario: Usuario = Depends(usuario_liberado)) -> Usuario:
+        if usuario.perfil not in perfis:
+            raise HTTPException(403, "Seu perfil não permite esta ação")
+        return usuario
+
+    return verificar

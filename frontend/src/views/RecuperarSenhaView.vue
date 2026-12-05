@@ -7,13 +7,14 @@ import { solicitarRecuperacao, VALIDADE_RECUPERACAO_MIN } from '../services/auth
 const email = ref('')
 const erro = ref('')
 const enviando = ref(false)
-const resultado = ref(null)
+const resultado = ref(false)
 
 async function enviar() {
   erro.value = ''
   enviando.value = true
   try {
-    resultado.value = await solicitarRecuperacao(email.value)
+    await solicitarRecuperacao(email.value)
+    resultado.value = true
   } catch (e) {
     erro.value = e.erros?.email ?? 'Não foi possível solicitar a recuperação.'
   } finally {
@@ -29,13 +30,6 @@ async function enviar() {
         Se o e-mail estiver cadastrado, enviaremos um link para redefinir a senha.
         O link vale por {{ VALIDADE_RECUPERACAO_MIN }} minutos.
       </p>
-      <!-- Só na demonstração: sem envio de e-mail (N-06), o link aparece aqui. -->
-      <div v-if="resultado.token" class="rounded-lg border border-line bg-panel p-3 text-sm" data-testid="link-demo">
-        <p class="text-xs text-muted mb-1">Demonstração (o e-mail ainda não é enviado):</p>
-        <RouterLink :to="`/redefinir-senha/${resultado.token}`" class="font-medium text-accent hover:underline">
-          Abrir link de redefinição
-        </RouterLink>
-      </div>
     </div>
 
     <form v-else class="space-y-5" novalidate @submit.prevent="enviar">
