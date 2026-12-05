@@ -19,7 +19,7 @@ Base: plano de execução da auditoria (ondas 0 a 7). Decisões Q1 a Q6 ainda n�
 | C-02 | P0 | Concluída | `ccdb436` | `backend/app/core/config.py`, `main.py`, `.env.example`, `tests/test_config.py` | Pytest: 4 passaram. Import do app OK. `production` sem segredo falha ao iniciar. | `class Config` do pydantic em desuso (O-02). |
 
 ## Atualização de 2026-12-05
-- Banco trocado para MySQL 8.4 (ADR-0003); base com SQLAlchemy e Alembic (`b956cc6`).
+- Banco trocado para MySQL 8.4 (ADR-0003); base com SQLAlchemy e Alembic (`81ecbe1`).
 - Autenticação e usuários reais: scrypt, refresh token rotativo e revogável, RBAC no backend, CRUD com histórico, log de login; contas demo removidas. Isso encerra as pendências de autenticação e usuários das linhas acima.
 - Dependências do backend atualizadas. Restam 5 alertas moderados no frontend (ferramenta de teste; correção exige mudança incompatível).
 
