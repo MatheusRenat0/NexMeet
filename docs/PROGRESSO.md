@@ -38,7 +38,13 @@ Base: plano de execução da auditoria (ondas 0 a 7). Decisões Q1 a Q6 ainda n�
 - Notificações no sistema e por e-mail (com SMTP configurado), lembrete único antes da reunião (ADR-0004).
 - Ocupação: horas confirmadas / (salas ativas × dias sem feriado × horário comercial). Fins de semana contam.
 
+## Etapa 6: calendário e dados de teste
+- Visões mensal, semanal e diária (FullCalendar), filtro por sala, legenda e arrastar/redimensionar com confirmação.
+- `python -m app.seed` gera dados de teste.
+
 ## Pendências
+- SMTP: adiado a pedido do usuário.
+- Filtro por setor (RF-22): não existe o campo.
 - Tempo real por WebSocket (RF-30) e fila externa (RNF-02).
 - E-mail ainda não testado com um servidor SMTP real.
 - Reservas por setor: não existe o campo.
@@ -49,6 +55,5 @@ Base: plano de execução da auditoria (ondas 0 a 7). Decisões Q1 a Q6 ainda n�
 - Tokens ficam no storage do navegador; avaliar cookie HttpOnly antes de produção.
 
 ## Próximas etapas
-1. Calendário (dia/semana, filtros, arrastar).
-2. Relatórios e consulta de auditoria.
-3. Docker completo, CI e deploy.
+1. Relatórios e consulta de auditoria.
+2. Docker completo, CI e deploy.

@@ -17,6 +17,13 @@ pytest
 
 Recuperação de senha: ainda não há envio de e-mail. Em desenvolvimento, o link aparece no log do uvicorn.
 
+## Dados de teste (somente desenvolvimento)
+
+```
+python -m app.seed            # cria usuários, salas, reservas e feriados; mostra a senha
+python -m app.seed --remover  # apaga só o que o script criou
+```
+
 ## Windows com Controle de Aplicativo
 
 Se aparecer `DLL load failed ... _processors_cy`, instale o SQLAlchemy sem os binários:
