@@ -9,7 +9,7 @@ import { TODOS as PERFIS } from '../services/permissoes'
 const router = useRouter()
 
 const usuarios = ref([])
-const form = reactive({ nome: '', email: '', perfil: '', senha: '', confirmarSenha: '' })
+const form = reactive({ nome: '', email: '', perfil: '', setor: '', senha: '', confirmarSenha: '' })
 const erros = ref({})
 const enviado = ref(false)
 const salvando = ref(false)
@@ -35,6 +35,7 @@ function validar() {
 // Validação inline: depois da primeira tentativa de envio, revalida a cada alteração.
 watch(form, () => enviado.value && validar())
 
+const setores = computed(() => [...new Set(usuarios.value.map((u) => u.setor).filter(Boolean))].sort())
 const tipoSenha = computed(() => (mostrarSenha.value ? 'text' : 'password'))
 
 async function enviar() {
@@ -113,6 +114,12 @@ const rotulo = 'block text-xs font-medium text-muted mb-1.5 uppercase tracking-w
         <input id="confirmarSenha" v-model="form.confirmarSenha" :type="tipoSenha" autocomplete="new-password" :class="[campo, borda('confirmarSenha')]" placeholder="Repita a senha" />
         <p v-if="erros.confirmarSenha" data-testid="erro-confirmarSenha" class="text-xs text-alert mt-1">{{ erros.confirmarSenha }}</p>
       </div>
+
+        <div class="lg:col-span-4">
+          <label for="setor" :class="rotulo">Setor</label>
+          <input id="setor" v-model="form.setor" type="text" maxlength="80" list="setores" autocomplete="off" placeholder="Ex.: Comercial" :class="[campo, 'border-line focus:border-secondary']" />
+          <datalist id="setores"><option v-for="s in setores" :key="s" :value="s" /></datalist>
+        </div>
 
       <p class="lg:col-span-12 text-xs text-muted" data-testid="aviso-primeiro-acesso">
         No primeiro acesso, o usuário será solicitado a trocar essa senha.

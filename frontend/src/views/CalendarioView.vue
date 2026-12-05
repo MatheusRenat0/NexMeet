@@ -26,6 +26,8 @@ const salas = ref([])
 const feriados = ref([])
 const horario = reactive({ ...HORARIO_COMERCIAL })
 const salaId = ref('')
+const setor = ref('')
+const setores = ref([])
 const erro = ref('')
 const alvo = ref(null) // { reserva, acao, periodo?, desfazer? }
 const aplicarSerie = ref(false)
@@ -37,7 +39,7 @@ async function carregar() {
   if (!intervalo) return
   const atual = ++pedido
   try {
-    const lista = await reservasService.listar({ ...intervalo, ...(salaId.value && { sala_id: salaId.value }) })
+    const lista = await reservasService.listar({ ...intervalo, ...(salaId.value && { sala_id: salaId.value }), ...(setor.value && { setor: setor.value }) })
     // Ignora a resposta se o período ou o filtro já mudaram.
     if (atual === pedido) reservas.value = lista.filter((r) => r.status !== 'cancelada')
   } catch (e) {
@@ -51,12 +53,14 @@ onMounted(async () => {
     salas.value = lista
     Object.assign(horario, h)
     feriados.value = f
+    setores.value = await reservasService.setores().catch(() => [])
   } catch (e) {
     erro.value = mensagemDeErro(e, 'Não foi possível carregar as salas.')
   }
 })
 
 const opcoesSala = computed(() => [{ value: '', label: 'Todas as salas' }, ...salas.value.map((s) => ({ value: s.id, label: s.nome }))])
+const opcoesSetor = computed(() => [{ value: '', label: 'Todos os setores' }, ...setores.value.map((s) => ({ value: s, label: s }))])
 const cores = computed(() => Object.fromEntries(salas.value.map((s, i) => [s.id, corDaSala(i)])))
 const legenda = computed(() => salas.value.filter((s) => !salaId.value || s.id === salaId.value))
 
@@ -95,6 +99,12 @@ function aoMudarPeriodo({ start, end, view }) {
   intervalo = { de: formatarData(start), ate: formatarData(ultimo) }
   if (view?.type === 'timeGridDay') selecionado.value = intervalo.de
   erro.value = ''
+  carregar()
+}
+
+function filtrarSetor(valor) {
+  setor.value = valor
+  reservas.value = []
   carregar()
 }
 
@@ -173,6 +183,9 @@ const botao = 'text-xs font-medium px-3 py-1.5 rounded-lg border border-line tex
       <div class="flex flex-wrap items-center gap-3">
         <div class="w-56">
           <SelectField id="filtro-sala" :model-value="salaId" :options="opcoesSala" placeholder="Todas as salas" @update:model-value="filtrar" />
+        </div>
+        <div class="w-56">
+          <SelectField id="filtro-setor" :model-value="setor" :options="opcoesSetor" placeholder="Todos os setores" @update:model-value="filtrarSetor" />
         </div>
         <RouterLink v-if="podeReservar" :to="{ path: '/reservas/nova', query: { data: selecionado } }" data-testid="nova-reserva" class="bg-primary hover:bg-primary/90 text-white text-sm font-semibold rounded-lg px-4 py-2">
           Nova reserva

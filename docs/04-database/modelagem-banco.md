@@ -23,6 +23,7 @@ salas ──< sala_fotos
 | senha_hash | varchar | bcrypt |
 | perfil | enum | administrador, coordenador, colaborador, visitante |
 | ativo | boolean | default true |
+| setor | varchar | opcional; filtros do calendário, dashboard e relatórios |
 | trocar_senha | boolean | senha temporária (primeiro acesso) |
 | criado_em | timestamp | |
 | atualizado_em | timestamp | |

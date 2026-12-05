@@ -3,7 +3,7 @@ import { paraApi, paraRotulo } from './perfis'
 import { validarUsuario } from './usuarios'
 
 const daApi = (u) => ({ ...u, perfil: paraRotulo(u.perfil) })
-const corpo = (d) => ({ nome: d.nome.trim(), email: d.email.trim().toLowerCase(), perfil: paraApi(d.perfil) })
+const corpo = (d) => ({ nome: d.nome.trim(), email: d.email.trim().toLowerCase(), perfil: paraApi(d.perfil), setor: (d.setor || '').trim() })
 
 function falha(e) {
   const texto = mensagemDeErro(e, 'Não foi possível salvar. Tente novamente.')

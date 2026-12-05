@@ -24,7 +24,7 @@ def listar(page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100),
 
 @router.post("", response_model=schemas.UsuarioSaida, status_code=201)
 def criar(dados: schemas.UsuarioNovo, autor: Usuario = Depends(admin), db: Session = Depends(get_db)):
-    return service.criar(db, autor, dados.nome, dados.email, dados.perfil, dados.senha)
+    return service.criar(db, autor, dados.nome, dados.email, dados.perfil, dados.senha, setor=dados.setor)
 
 
 @router.get("/{usuario_id}", response_model=schemas.UsuarioSaida)
@@ -35,7 +35,7 @@ def obter(usuario_id: uuid.UUID, db: Session = Depends(get_db)):
 @router.put("/{usuario_id}", response_model=schemas.UsuarioSaida)
 def editar(usuario_id: uuid.UUID, dados: schemas.UsuarioDados,
            autor: Usuario = Depends(admin), db: Session = Depends(get_db)):
-    return service.editar(db, autor, usuario_id, dados.nome, dados.email, dados.perfil)
+    return service.editar(db, autor, usuario_id, dados.nome, dados.email, dados.perfil, dados.setor)
 
 
 @router.patch("/{usuario_id}/ativar", response_model=schemas.UsuarioSaida)

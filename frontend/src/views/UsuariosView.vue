@@ -120,7 +120,7 @@ const entrada =
                 <span class="w-9 h-9 rounded-full bg-panel border border-line text-fg text-xs font-semibold flex items-center justify-center uppercase shrink-0">{{ iniciais(u.nome) }}</span>
                 <div class="min-w-0">
                   <p class="font-medium text-fg truncate">{{ u.nome }}</p>
-                  <p class="text-xs text-muted truncate">{{ u.email }}</p>
+                  <p class="text-xs text-muted truncate">{{ u.email }}<template v-if="u.setor"> · {{ u.setor }}</template></p>
                 </div>
               </div>
             </td>

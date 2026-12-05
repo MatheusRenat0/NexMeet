@@ -58,3 +58,8 @@ def historico(db: Session, usuario_id: uuid.UUID) -> list[tuple[LogAuditoria, st
         .order_by(LogAuditoria.criado_em.desc())
     )
     return db.execute(consulta).all()
+
+
+def setores(db: Session) -> list[str]:
+    consulta = select(Usuario.setor).where(Usuario.setor != "").distinct().order_by(Usuario.setor)
+    return list(db.scalars(consulta))

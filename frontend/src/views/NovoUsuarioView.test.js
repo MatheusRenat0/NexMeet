@@ -107,7 +107,7 @@ describe('NovoUsuarioView', () => {
     const w = await montar()
     await preencher(w, { nome: '  Maria da Silva ', email: ' Maria@Empresa.com ', perfil: 'Coordenador', senha: SENHA, confirmarSenha: SENHA })
     await enviar(w)
-    expect(falsa.post).toHaveBeenCalledWith('/usuarios', { nome: 'Maria da Silva', email: 'maria@empresa.com', perfil: 'coordenador', senha: SENHA })
+    expect(falsa.post).toHaveBeenCalledWith('/usuarios', { nome: 'Maria da Silva', email: 'maria@empresa.com', perfil: 'coordenador', setor: '', senha: SENHA })
     expect(push).toHaveBeenCalledWith('/usuarios')
   })
 

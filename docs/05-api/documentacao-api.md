@@ -64,6 +64,8 @@
 | PATCH | `/reservas/{id}/aprovar` | Aprova reserva executiva (`?serie=true`) | Coordenador / Administrador |
 | PATCH | `/reservas/{id}/reprovar` | Reprova reserva executiva (`?serie=true`) | Coordenador / Administrador |
 
+`GET /setores` lista os setores cadastrados. `GET /reservas`, o dashboard e os relatórios aceitam filtro por `setor` (o de quem organizou).
+
 `GET /reservas` exige `de` e `ate` (AAAA-MM-DD, até 366 dias). `DELETE /reservas/{id}?serie=true` cancela a série. Datas e horas usam o fuso `America/Sao_Paulo`.
 
 ## Configurações

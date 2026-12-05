@@ -7,6 +7,7 @@ const horarioDaApi = (h) => ({ inicio: hm(h.abertura), fim: hm(h.fechamento) })
 export const reservasService = {
   listar: (params) => dados(api.get('/reservas', { params })),
   obter: (id) => dados(api.get(`/reservas/${id}`)),
+  setores: () => dados(api.get('/setores')),
   criar: (corpo) => dados(api.post('/reservas', corpo)),
   editar: (id, corpo) => dados(api.put(`/reservas/${id}`, corpo)),
   cancelar: (id, serie = false) => api.delete(`/reservas/${id}`, { params: { serie } }),

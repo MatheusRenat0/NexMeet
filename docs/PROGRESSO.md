@@ -46,10 +46,8 @@ Base: plano de execução da auditoria (ondas 0 a 7). Decisões Q1 a Q6 ainda n�
 - Baseado no relatório de referência enviado: resumo, indicadores, categorias por motivo, padrões, ranking, organizadores e salas subutilizadas, com filtros.
 - Campo `escritorio` nas salas. Importação de planilha não foi incluída; exportação PDF/Excel entregue na etapa de relatórios.
 - SMTP: adiado a pedido do usuário.
-- Filtro por setor (RF-22): não existe o campo.
 - Tempo real por WebSocket (RF-30) e fila externa (RNF-02).
 - E-mail ainda não testado com um servidor SMTP real.
-- Reservas por setor: não existe o campo.
 - Configurar SMTP em produção.
 - Política de senha oficial (hoje: mínimo de 8 caracteres).
 - Tokens ficam no storage do navegador; avaliar cookie HttpOnly antes de produção.
@@ -63,7 +61,11 @@ Base: plano de execução da auditoria (ondas 0 a 7). Decisões Q1 a Q6 ainda n�
 - Docker para o sistema completo e GitHub Actions.
 - Correção: o `requirements.txt` ainda fixava versões antigas; agora fixa as atualizadas.
 
+## Filtro por setor
+- Cada usuário tem um setor; a reserva conta para o setor de quem a organizou (o atual, sem histórico de mudanças).
+- Disponível no calendário, no dashboard e nos relatórios (RF-22).
+
 ## Próximas etapas
 1. SMTP (adiado pelo usuário) e publicação com HTTPS e backup.
 2. Tokens em cookie HttpOnly e política de senha.
-3. Se necessário: WebSocket, fila e cache. Filtro por setor depende de definição.
+3. Se necessário: WebSocket, fila e cache.

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, reactive, watch, onMounted } from 'vue'
+import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import SelectField from '../components/SelectField.vue'
 import { usuariosService } from '../services'
@@ -14,7 +14,7 @@ const usuarios = ref([])
 const usuario = ref(null)
 const naoEncontrado = ref(false)
 const historico = ref([])
-const form = reactive({ nome: '', email: '', perfil: '' })
+const form = reactive({ nome: '', email: '', perfil: '', setor: '' })
 const erros = ref({})
 const enviado = ref(false)
 const salvando = ref(false)
@@ -35,9 +35,11 @@ onMounted(async () => {
     return
   }
   usuarios.value = await usuariosService.listar()
-  Object.assign(form, { nome: usuario.value.nome, email: usuario.value.email, perfil: usuario.value.perfil })
+  Object.assign(form, { nome: usuario.value.nome, email: usuario.value.email, perfil: usuario.value.perfil, setor: usuario.value.setor || '' })
   historico.value = await usuariosService.historico(id)
 })
+
+const setores = computed(() => [...new Set(usuarios.value.map((u) => u.setor).filter(Boolean))].sort())
 
 function validar() {
   erros.value = validarUsuario(form, { usuarios: usuarios.value, idAtual: id, exigirSenha: false })
@@ -106,6 +108,12 @@ const rotulo = 'block text-xs font-medium text-muted mb-1.5 uppercase tracking-w
           <label for="perfil" :class="rotulo">Perfil</label>
           <SelectField id="perfil" v-model="form.perfil" :options="opcoesPerfil" placeholder="Selecione um perfil" :invalid="!!erros.perfil" />
           <p v-if="erros.perfil" data-testid="erro-perfil" class="text-xs text-alert mt-1">{{ erros.perfil }}</p>
+        </div>
+
+        <div class="lg:col-span-5">
+          <label for="setor" :class="rotulo">Setor</label>
+          <input id="setor" v-model="form.setor" type="text" maxlength="80" list="setores" autocomplete="off" placeholder="Ex.: Comercial" :class="[campo, 'border-line focus:border-secondary']" />
+          <datalist id="setores"><option v-for="s in setores" :key="s" :value="s" /></datalist>
         </div>
 
         <div class="lg:col-span-12 flex items-center justify-end gap-3 pt-5 border-t border-line">

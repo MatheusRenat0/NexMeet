@@ -23,6 +23,7 @@ async function montar(lista = [reserva({ data: HOJE })], perfil = 'Colaborador')
     if (url === '/salas') return Promise.resolve({ data: { itens: [sala()], total: 1 } })
     if (url === '/configuracoes/horario') return Promise.resolve({ data: { abertura: '07:00:00', fechamento: '19:00:00' } })
     if (url === '/feriados') return Promise.resolve({ data: [] })
+    if (url === '/setores') return Promise.resolve({ data: ['Comercial'] })
     return Promise.resolve({ data: lista })
   })
   const w = mount(CalendarioView, { global: { plugins: [pinia], stubs: { RouterLink: RouterLinkStub } } })
@@ -58,6 +59,13 @@ describe('CalendarioView', () => {
     w.findComponent(SelectField).vm.$emit('update:modelValue', 's1')
     await flushPromises()
     expect(chamadas().at(-1)[1].params.sala_id).toBe('s1')
+  })
+
+  it('filtra por setor', async () => {
+    const { w } = await montar()
+    w.findAllComponents(SelectField)[1].vm.$emit('update:modelValue', 'Comercial')
+    await flushPromises()
+    expect(chamadas().at(-1)[1].params.setor).toBe('Comercial')
   })
 
   it('não oferece reserva nem ações ao visitante', async () => {

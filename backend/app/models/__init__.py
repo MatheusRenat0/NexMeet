@@ -62,6 +62,7 @@ class Usuario(ComId, Base):
     email: Mapped[str] = mapped_column(String(254), unique=True)
     senha_hash: Mapped[str] = mapped_column(String(255))
     perfil: Mapped[Perfil] = mapped_column(enum_de(Perfil))
+    setor: Mapped[str] = mapped_column(String(80), default="", server_default="")
     ativo: Mapped[bool] = mapped_column(default=True)
     trocar_senha: Mapped[bool] = mapped_column(default=False, server_default="0")
     criado_em: Mapped[datetime] = mapped_column(default=agora)

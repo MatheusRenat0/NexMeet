@@ -27,12 +27,12 @@ def _salvar_email_unico(db: Session) -> None:
 
 
 def criar(db: Session, autor: Usuario | None, nome: str, email: str, perfil: Perfil,
-          senha: str, trocar_senha: bool = True) -> Usuario:
+          senha: str, trocar_senha: bool = True, setor: str = "") -> Usuario:
     email = email.strip().lower()
     if repo.por_email(db, email):
         raise HTTPException(409, EMAIL_EM_USO)
     usuario = Usuario(
-        nome=nome, email=email, perfil=perfil,
+        nome=nome, email=email, perfil=perfil, setor=setor,
         senha_hash=security.gerar_hash(senha), trocar_senha=trocar_senha,
     )
     db.add(usuario)
@@ -44,7 +44,7 @@ def criar(db: Session, autor: Usuario | None, nome: str, email: str, perfil: Per
 
 
 def editar(db: Session, autor: Usuario, usuario_id: uuid.UUID, nome: str, email: str,
-           perfil: Perfil) -> Usuario:
+           perfil: Perfil, setor: str = "") -> Usuario:
     usuario = obter(db, usuario_id)
     email = email.strip().lower()
     # Evita que o sistema fique sem administrador por engano.
@@ -59,7 +59,10 @@ def editar(db: Session, autor: Usuario, usuario_id: uuid.UUID, nome: str, email:
     if perfil != usuario.perfil:
         mudancas.append(f"Perfil alterado de {usuario.perfil.value.capitalize()} para {perfil.value.capitalize()}")
 
-    usuario.nome, usuario.email, usuario.perfil = nome, email, perfil
+    if setor != usuario.setor:
+        mudancas.append(f'Setor alterado de "{usuario.setor or "—"}" para "{setor or "—"}"')
+
+    usuario.nome, usuario.email, usuario.perfil, usuario.setor = nome, email, perfil, setor
     _salvar_email_unico(db)
     for descricao in mudancas:
         repo.registrar(db, autor, usuario, Acao.EDICAO, descricao)
