@@ -1,21 +1,20 @@
 import { formatarData } from './mockData'
 
-// Horário comercial: valor provisório até existir a configuração do Administrador (N-07a, RN-02).
+// Valor usado até o horário configurado chegar da API (RN-02).
 export const HORARIO_COMERCIAL = { inicio: '08:00', fim: '18:00' }
 
 /**
  * Validação de UX no cliente. A regra oficial é aplicada pelo backend (N-03).
- * Cobre RN-01 (conflito), RN-02 (horário comercial), RN-04 (manutenção),
- * RN-05 (capacidade). RN-03 (feriados) depende da N-07a.
+ * Conflito concorrente e feriados (RN-01, RN-03) são decididos pelo backend.
  * @returns {Object} mapa campo -> mensagem; vazio quando válido
  */
-export function validarReserva(dados, { salas, reservas }) {
+export function validarReserva(dados, { salas, reservas = [], horario = HORARIO_COMERCIAL }) {
   const erros = {}
   const { salaId, data, inicio, fim, participantes, titulo } = dados
 
   if (!titulo || !titulo.trim()) erros.titulo = 'Informe o motivo da reunião.'
 
-  const sala = salas.find((s) => s.id === Number(salaId))
+  const sala = salas.find((s) => String(s.id) === String(salaId))
   if (!salaId) erros.salaId = 'Selecione uma sala.'
   else if (!sala) erros.salaId = 'Sala inválida.'
   else if (sala.status === 'manutencao') erros.salaId = 'Sala em manutenção não pode ser reservada.'
@@ -28,8 +27,8 @@ export function validarReserva(dados, { salas, reservas }) {
 
   if (inicio && fim) {
     if (fim <= inicio) erros.fim = 'O término deve ser depois do início.'
-    else if (inicio < HORARIO_COMERCIAL.inicio || fim > HORARIO_COMERCIAL.fim) {
-      erros.inicio = `Reservas só podem ocorrer entre ${HORARIO_COMERCIAL.inicio} e ${HORARIO_COMERCIAL.fim}.`
+    else if (inicio < horario.inicio || fim > horario.fim) {
+      erros.inicio = `Reservas só podem ocorrer entre ${horario.inicio} e ${horario.fim}.`
     }
   }
 

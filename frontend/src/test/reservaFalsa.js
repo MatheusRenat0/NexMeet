@@ -1,0 +1,17 @@
+export const reserva = (extra = {}) => ({
+  id: 'r1',
+  sala_id: 's1',
+  sala_nome: 'Sala Aurora',
+  responsavel: 'Ana Souza',
+  motivo: 'Planejamento',
+  data: '2030-01-10',
+  inicio: '09:00',
+  fim: '10:00',
+  qtd_participantes: 3,
+  participantes: [],
+  status: 'confirmada',
+  em_serie: false,
+  pode_alterar: false,
+  pode_aprovar: false,
+  ...extra,
+})

@@ -242,7 +242,10 @@ const secundario = 'text-sm font-medium px-4 py-2 rounded-lg border border-line 
                   <span class="block" :class="titulo">Sala executiva</span>
                   <span class="block text-xs text-muted mt-1">As reservas ficam pendentes até a aprovação de um Coordenador.</span>
                 </span>
-                <input id="executiva" v-model="form.executiva" type="checkbox" role="switch" class="w-5 h-5 shrink-0 accent-secondary" />
+                <span class="switch shrink-0 rounded-full focus-within:ring-2 focus-within:ring-secondary/40" :class="{ on: form.executiva }">
+                  <input id="executiva" v-model="form.executiva" type="checkbox" role="switch" class="sr-only" />
+                  <span class="slider" aria-hidden="true"></span>
+                </span>
               </label>
             </div>
           </form>

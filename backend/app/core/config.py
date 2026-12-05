@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:5173"]
     frontend_url: str = "http://localhost:5173"
 
+    # Horário comercial e feriados valem neste fuso; o banco grava UTC.
+    fuso: str = "America/Sao_Paulo"
+
     upload_dir: str = "uploads"
     foto_max_bytes: int = 5 * 1024 * 1024
     fotos_por_sala: int = 10

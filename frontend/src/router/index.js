@@ -16,6 +16,7 @@ import EditarUsuarioView from '../views/EditarUsuarioView.vue'
 import PerfilView from '../views/PerfilView.vue'
 import AlterarSenhaView from '../views/AlterarSenhaView.vue'
 import SemAcessoView from '../views/SemAcessoView.vue'
+import ConfiguracoesView from '../views/ConfiguracoesView.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -31,6 +32,8 @@ const router = createRouter({
         { path: '', name: 'home', component: DashboardView },
         { path: 'calendario', name: 'calendario', component: CalendarioView },
         { path: 'reservas/nova', name: 'nova-reserva', component: NovaReservaView, meta: { roles: PODE_RESERVAR } },
+        { path: 'reservas/:id/editar', name: 'editar-reserva', component: NovaReservaView, meta: { roles: PODE_RESERVAR } },
+        { path: 'configuracoes', name: 'configuracoes', component: ConfiguracoesView, meta: { roles: SOMENTE_ADMIN } },
         { path: 'salas', name: 'salas', component: SalasView },
         { path: 'salas/nova', name: 'nova-sala', component: SalaFormView, meta: { roles: SOMENTE_ADMIN } },
         { path: 'salas/:id/editar', name: 'editar-sala', component: SalaFormView, meta: { roles: SOMENTE_ADMIN } },
