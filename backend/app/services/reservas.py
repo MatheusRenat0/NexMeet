@@ -12,6 +12,7 @@ from app.models import (Acao, Participante, Perfil, Recorrencia, Reserva, Status
                         Usuario, agora)
 from app.repositories import reservas as repo
 from app.repositories import salas as salas_repo
+from app.services import notificacoes
 
 MAX_OCORRENCIAS = 52
 APROVADORES = (Perfil.COORDENADOR, Perfil.ADMINISTRADOR)
@@ -108,6 +109,11 @@ def criar(db: Session, usuario: Usuario, dados) -> list[Reserva]:
         db.flush()
         repo.registrar(db, usuario, "reserva", reserva.id, Acao.CRIACAO, "Reserva criada")
         criadas.append(reserva)
+    pendente = status == StatusReserva.PENDENTE
+    titulo = "Reserva enviada para aprovação" if pendente else "Reserva confirmada"
+    notificacoes.avisar_solicitante(db, criadas[0], titulo, len(criadas))
+    if pendente:
+        notificacoes.avisar_aprovadores(db, criadas[0], len(criadas))
     db.commit()
     return criadas
 
@@ -151,6 +157,11 @@ def editar(db: Session, usuario: Usuario, reserva_id: uuid.UUID, dados) -> Reser
     reserva.status = StatusReserva.PENDENTE if sala.executiva else StatusReserva.CONFIRMADA
     reserva.aprovado_por = None
     repo.registrar(db, usuario, "reserva", reserva.id, Acao.EDICAO, "Reserva alterada")
+    reserva.lembrete_enviado_em = None  # o novo horário merece novo lembrete
+    db.flush()
+    notificacoes.avisar_solicitante(db, reserva, "Reserva alterada")
+    if reserva.status == StatusReserva.PENDENTE:
+        notificacoes.avisar_aprovadores(db, reserva)
     db.commit()
     return reserva
 
@@ -164,6 +175,8 @@ def cancelar(db: Session, usuario: Usuario, reserva_id: uuid.UUID, serie: bool) 
     for r in alvos:
         r.status = StatusReserva.CANCELADA
         repo.registrar(db, usuario, "reserva", r.id, Acao.CANCELAMENTO, "Reserva cancelada")
+    if alvos:
+        notificacoes.avisar_solicitante(db, alvos[0], "Reserva cancelada", len(alvos))
     db.commit()
 
 
@@ -180,6 +193,8 @@ def decidir(db: Session, usuario: Usuario, reserva_id: uuid.UUID, aprovar: bool,
         r.aprovado_por = usuario.id if aprovar else None
         repo.registrar(db, usuario, "reserva", r.id, Acao.EDICAO if aprovar else Acao.CANCELAMENTO,
                        "Reserva aprovada" if aprovar else "Reserva recusada")
+    notificacoes.avisar_solicitante(
+        db, alvos[0], "Reserva aprovada" if aprovar else "Reserva recusada", len(alvos))
     db.commit()
     return reserva
 

@@ -100,6 +100,9 @@ Uma por login; revogável.
 ### `configuracoes`
 Linha única com o horário comercial: `abertura` e `fechamento` (time).
 
+### `notificacoes`
+`usuario_id`, `reserva_id`, `titulo`, `mensagem`, `criada_em`, `lida_em` e a fila de e-mail (`email_pendente`, `email_tentativas`, `email_enviado_em`). A tabela `reservas` ganha `lembrete_enviado_em`.
+
 ### `feriados`
 | Campo | Tipo |
 |---|---|

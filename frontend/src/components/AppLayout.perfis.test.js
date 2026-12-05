@@ -1,4 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { api } from '../services/api'
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createRouter, createMemoryHistory } from 'vue-router'
@@ -26,6 +27,7 @@ async function menuDe(perfil) {
 
 describe('AppLayout por perfil', () => {
   beforeEach(() => {
+    vi.spyOn(api, 'get').mockResolvedValue({ data: { itens: [], nao_lidas: 0 } })
     localStorage.clear()
     sessionStorage.clear()
   })

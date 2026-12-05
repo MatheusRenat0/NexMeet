@@ -78,6 +78,15 @@
 | GET | `/dashboard/ranking-salas` | Salas mais/menos usadas |
 | GET | `/dashboard/picos` | Horários de pico e dias mais movimentados |
 
+Todas as rotas do dashboard exigem `de` e `ate`, para Administrador e Coordenador.
+
+## Notificações
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/notificacoes` | Últimas 30 do usuário e total não lido |
+| PATCH | `/notificacoes/{id}/lida` | Marca como lida |
+| PATCH | `/notificacoes/lidas` | Marca todas como lidas |
+
 ## Relatórios — `/relatorios`
 | Método | Rota | Descrição |
 |---|---|---|

@@ -150,6 +150,7 @@ class Reserva(ComId, Base):
     recorrencia_grupo_id: Mapped[uuid.UUID | None] = mapped_column(index=True)
     aprovado_por: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("usuarios.id"))
     criado_em: Mapped[datetime] = mapped_column(default=agora)
+    lembrete_enviado_em: Mapped[datetime | None]  # RN-17: enviado uma única vez
 
     sala: Mapped[Sala] = relationship(lazy="joined")
     usuario: Mapped[Usuario] = relationship(foreign_keys=[usuario_id], lazy="joined")
@@ -166,6 +167,24 @@ class Configuracao(Base):
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
     abertura: Mapped[time]
     fechamento: Mapped[time]
+
+
+class Notificacao(ComId, Base):
+    __tablename__ = "notificacoes"
+    __table_args__ = (Index(None, "usuario_id", "criada_em"),)
+
+    usuario_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("usuarios.id", ondelete="CASCADE"))
+    reserva_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("reservas.id", ondelete="CASCADE"))
+    titulo: Mapped[str] = mapped_column(String(120))
+    mensagem: Mapped[str] = mapped_column(String(500))
+    criada_em: Mapped[datetime] = mapped_column(default=agora)
+    lida_em: Mapped[datetime | None]
+    # Fila de e-mail: pendente é marcado só quando há SMTP configurado.
+    email_pendente: Mapped[bool] = mapped_column(default=False, index=True)
+    email_tentativas: Mapped[int] = mapped_column(default=0)
+    email_enviado_em: Mapped[datetime | None]
+
+    usuario: Mapped[Usuario] = relationship()
 
 
 class Participante(ComId, Base):

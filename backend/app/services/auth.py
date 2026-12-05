@@ -1,4 +1,5 @@
 import logging
+import threading
 from datetime import timedelta
 
 from fastapi import HTTPException
@@ -9,6 +10,7 @@ from app.core import security
 from app.core.config import settings
 from app.models import Acao, Sessao, TokenRecuperacao, Usuario, agora
 from app.repositories import usuarios as repo
+from app.services import email as correio
 
 log = logging.getLogger("uvicorn.error")
 
@@ -80,9 +82,15 @@ def solicitar_recuperacao(db: Session, email: str) -> None:
         expira_em=agora() + timedelta(minutes=settings.recuperacao_expire_minutes),
     ))
     db.commit()
-    # Sem envio de e-mail ainda (etapa de notificações). Só em desenvolvimento o link vai ao log.
-    if settings.environment == "development":
-        log.warning("Link de recuperação (dev): %s/redefinir-senha/%s", settings.frontend_url, token)
+    link = f"{settings.frontend_url}/redefinir-senha/{token}"
+    if correio.configurado():
+        texto = f"Para redefinir sua senha, acesse (vale {settings.recuperacao_expire_minutes} minutos):\n{link}"
+        # Em outra thread: o tempo de resposta não revela se o e-mail existe.
+        threading.Thread(
+            target=correio.enviar, args=(usuario.email, "NexMeet: redefinição de senha", texto), daemon=True
+        ).start()
+    elif settings.environment == "development":
+        log.warning("Link de recuperação (dev): %s", link)
 
 
 def redefinir_senha(db: Session, token: str, nova: str) -> None:
