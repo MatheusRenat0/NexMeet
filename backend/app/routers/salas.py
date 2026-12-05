@@ -9,6 +9,7 @@ from app.database.session import get_db
 from app.models import Perfil, Usuario
 from app.repositories import salas as repo
 from app.schemas import salas as schemas
+from app.services import manutencoes
 from app.services import salas as service
 
 # Consulta: qualquer perfil logado. Alterações: só Administrador (RNF-05).
@@ -79,3 +80,22 @@ def adicionar_foto(sala_id: uuid.UUID, arquivo: UploadFile,
 def remover_foto(sala_id: uuid.UUID, foto_id: uuid.UUID,
                  autor: Usuario = Depends(admin), db: Session = Depends(get_db)):
     return service.remover_foto(db, autor, sala_id, foto_id)
+
+
+@router.get("/salas/{sala_id}/manutencoes", response_model=list[schemas.ManutencaoSaida])
+def listar_manutencoes(sala_id: uuid.UUID, usuario: Usuario = Depends(usuario_liberado),
+                       db: Session = Depends(get_db)):
+    return manutencoes.listar(db, usuario, sala_id)
+
+
+@router.post("/salas/{sala_id}/manutencoes", response_model=schemas.ManutencaoSaida, status_code=201)
+def agendar_manutencao(sala_id: uuid.UUID, dados: schemas.ManutencaoPeriodo,
+                       autor: Usuario = Depends(admin), db: Session = Depends(get_db)):
+    return manutencoes.agendar(db, autor, sala_id, dados)
+
+
+@router.delete("/salas/{sala_id}/manutencoes/{manutencao_id}", status_code=204)
+def remover_manutencao(sala_id: uuid.UUID, manutencao_id: uuid.UUID,
+                       autor: Usuario = Depends(admin), db: Session = Depends(get_db)):
+    manutencoes.remover(db, autor, sala_id, manutencao_id)
+    return Response(status_code=204)

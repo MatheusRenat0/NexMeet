@@ -1,7 +1,8 @@
 import uuid
+from datetime import date
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from app.models import StatusSala
 
@@ -60,3 +61,27 @@ class StatusSaida(SalaSaida):
 class PaginaSalas(BaseModel):
     itens: list[SalaSaida]
     total: int
+
+
+class ManutencaoPeriodo(BaseModel):
+    inicio: date
+    fim: date
+    motivo: Annotated[str, StringConstraints(strip_whitespace=True, max_length=255)] = ""
+
+    @model_validator(mode="after")
+    def conferir(self):
+        if self.fim < self.inicio:
+            raise ValueError("O fim deve ser igual ou posterior ao início.")
+        if (self.fim - self.inicio).days > 365:
+            raise ValueError("O período não pode passar de um ano.")
+        return self
+
+
+class ManutencaoSaida(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    inicio: date
+    fim: date
+    motivo: str
+    reservas_afetadas: int = 0

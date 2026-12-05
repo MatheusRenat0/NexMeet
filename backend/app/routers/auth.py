@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy.orm import Session
 
 from app.auth.dependencies import sessao_atual, usuario_autenticado
@@ -7,13 +7,22 @@ from app.models import Sessao, Usuario
 from app.schemas import auth as schemas
 from app.schemas.usuarios import UsuarioSaida
 from app.services import auth as service
+from app.services import limite
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 @router.post("/login", response_model=schemas.TokenResponse)
-def login(dados: schemas.LoginRequest, db: Session = Depends(get_db)):
-    return service.login(db, dados.email, dados.senha)
+def login(dados: schemas.LoginRequest, request: Request, db: Session = Depends(get_db)):
+    ip = request.client.host if request.client else "?"
+    limite.conferir(dados.email, ip)
+    try:
+        resultado = service.login(db, dados.email, dados.senha)
+    except HTTPException:
+        limite.registrar_falha(dados.email, ip)
+        raise
+    limite.limpar(dados.email, ip)
+    return resultado
 
 
 @router.post("/refresh", response_model=schemas.TokenResponse)

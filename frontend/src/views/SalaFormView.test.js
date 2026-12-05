@@ -32,7 +32,11 @@ describe('SalaFormView', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
     vi.spyOn(api, 'get').mockImplementation((url) =>
-      Promise.resolve({ data: url === '/recursos' ? [{ id: 'r1', nome: 'TV' }] : sala() }),
+      Promise.resolve({
+        data: url === '/recursos' ? [{ id: 'r1', nome: 'TV' }]
+          : url.endsWith('/manutencoes') ? [{ id: 'm1', inicio: '2030-01-10', fim: '2030-01-12', motivo: 'Pintura', reservas_afetadas: 1 }]
+          : sala(),
+      }),
     )
   })
 
@@ -96,5 +100,16 @@ describe('SalaFormView', () => {
     await w.find('form').trigger('submit')
     await flushPromises()
     expect(post.mock.calls.map((c) => c[0])).toEqual(['/salas', '/salas/nova1/fotos'])
+  })
+
+  it('lista e remove períodos de manutenção', async () => {
+    const del = vi.spyOn(api, 'delete').mockResolvedValue({})
+    const { w } = await montar('/salas/s1/editar')
+    expect(w.find('[data-testid="periodo-manutencao"]').text()).toContain('10/01/2030 a 12/01/2030')
+    await w.find('[data-testid="form-manutencao"]').trigger('submit')
+    expect(w.find('[data-testid="erro-geral"]').text()).toContain('período')
+    await clicar(w, 'remover-manutencao')
+    expect(del).toHaveBeenCalledWith('/salas/s1/manutencoes/m1')
+    expect(w.findAll('[data-testid="periodo-manutencao"]')).toHaveLength(0)
   })
 })

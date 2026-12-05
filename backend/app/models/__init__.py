@@ -111,6 +111,21 @@ class Sala(ComId, Base):
     )
 
 
+class Manutencao(ComId, Base):
+    """Período de manutenção, em dias inteiros (início e fim inclusive)."""
+
+    __tablename__ = "manutencoes"
+    __table_args__ = (
+        CheckConstraint("fim >= inicio", name="periodo_valido"),
+        Index(None, "sala_id", "inicio", "fim"),
+    )
+
+    sala_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("salas.id", ondelete="CASCADE"))
+    inicio: Mapped[date]
+    fim: Mapped[date]
+    motivo: Mapped[str] = mapped_column(String(255), default="")
+
+
 class Recurso(ComId, Base):
     __tablename__ = "recursos"
 

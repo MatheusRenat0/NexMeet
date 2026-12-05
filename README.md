@@ -1,166 +1,38 @@
 # NexMeet
 
-<p align="center">
-  <strong>Uma plataforma moderna para gerenciamento de reservas de salas de reunião.</strong>
-</p>
+Sistema de reservas de salas de reunião, com Vue 3, FastAPI e MySQL. Projeto de portfólio.
 
-<p align="center">
-  Desenvolvido com <strong>FastAPI</strong>, <strong>Vue.js</strong> e <strong>Docker</strong>, o NexMeet foi criado para simular uma aplicação corporativa real, aplicando conceitos modernos de arquitetura de software, DevOps e desenvolvimento Full Stack.
-</p>
+## O que faz
 
----
+- Login com JWT, refresh token revogável, recuperação de senha e perfis (Administrador, Coordenador, Colaborador, Visitante), validados no servidor.
+- Salas com recursos, fotos e manutenção (imediata ou programada).
+- Reservas com bloqueio de conflito (inclusive simultâneo), horário comercial, feriados, capacidade, recorrência, participantes e aprovação.
+- Calendário por mês, semana e dia, com arrastar para reagendar.
+- Dashboard com filtros e exportação em PDF e Excel.
+- Notificações no sistema e por e-mail (com SMTP configurado) e auditoria.
 
-## Sobre o projeto
+## Rodar tudo com Docker
 
-O **NexMeet** é uma plataforma web desenvolvida para simplificar o gerenciamento de salas de reunião em ambientes corporativos.
+1. Copie `.env.example` para `.env` e preencha as senhas e o `JWT_SECRET_KEY`.
+2. `docker compose --profile app up -d --build`
+3. Crie o primeiro administrador: `docker compose exec api python -m app.cli criar-admin voce@empresa.com "Seu Nome"`
+4. Abra http://localhost:8080
 
-A aplicação permite que colaboradores consultem a disponibilidade das salas e realizem reservas de forma rápida e intuitiva, enquanto administradores gerenciam usuários, ambientes e acompanham indicadores por meio de dashboards e relatórios.
+Sem SMTP configurado, a recuperação de senha por e-mail não funciona neste modo. Para publicar na internet falta colocar HTTPS na frente.
 
-Mais do que um sistema de reservas, o NexMeet é um projeto de portfólio criado para aplicar boas práticas de engenharia de software, arquitetura de sistemas e infraestrutura moderna, simulando um ambiente de produção.
+## Desenvolvimento
 
----
+- Banco: `docker compose up -d`
+- API: veja [backend/README.md](backend/README.md) (inclui dados de teste)
+- Interface: em `frontend/`, `npm install` e `npm run dev` (http://localhost:5173)
 
-## Funcionalidades
+## Testes
 
-* Autenticação com JWT
-* Controle de acesso baseado em perfis (RBAC)
-* Gerenciamento de usuários
-* Cadastro e gerenciamento de salas
-* Sistema de reservas com validação de conflitos
-* Calendário de reservas
-* Dashboard executivo
-* Geração de relatórios em PDF e Excel
-* Sistema de notificações
-* Auditoria de operações
-* Interface responsiva
+- Backend (precisa do MySQL): em `backend/`, `pip install -r requirements-dev.txt` e `pytest`
+- Frontend: em `frontend/`, `npm test`
 
----
-
-## Tecnologias
-
-### Front-end
-
-* Vue.js 3
-* Vite
-* Pinia
-* Vue Router
-* Axios
-* Tailwind CSS
-* Chart.js
-* FullCalendar
-
-### Back-end
-
-* Python
-* FastAPI
-* SQLAlchemy
-* Alembic
-* Pydantic
-
-### Banco de Dados
-
-* MySQL 8
-
-### Infraestrutura
-
-* Docker
-* Docker Compose
-* Nginx
-
-### Serviços
-
-* Redis
-* RabbitMQ
-* Celery
-
----
-
-## Arquitetura
-
-```text
-                 Nginx
-                   │
-      ┌────────────┴────────────┐
-      │                         │
-   Frontend                 Backend
-    Vue.js                  FastAPI
-      │                         │
-      └────────────┬────────────┘
-                   │
-                MySQL
-                   │
-         Redis • RabbitMQ
-```
-
----
-
-## Estrutura do Repositório
-
-```text
-nexmeet/
-│
-├── backend/
-├── frontend/
-├── docs/
-├── infrastructure/
-├── .github/
-│
-├── docker-compose.yml
-├── README.md
-├── LICENSE
-└── .env.example
-```
-
----
+O GitHub Actions roda os dois e constrói as imagens.
 
 ## Documentação
 
-Toda a documentação do projeto estará organizada na pasta **docs**, separada por áreas para facilitar a consulta e manutenção.
-
-* Visão do Produto
-* Requisitos Funcionais
-* Requisitos Não Funcionais
-* Regras de Negócio
-* Arquitetura do Sistema
-* Modelagem do Banco de Dados
-* Documentação da API
-* Infraestrutura
-* Deploy
-* Interface da Aplicação
-* Roadmap
-* Decisões de Arquitetura (ADR)
-
----
-
-## Objetivos
-
-Este projeto tem como objetivo consolidar conhecimentos em:
-
-* Desenvolvimento Full Stack
-* Arquitetura em Camadas
-* APIs REST
-* Docker e Conteinerização
-* MySQL 8
-* Processamento Assíncrono
-* Controle de Acesso (RBAC)
-* DevOps
-* CI/CD
-* Escalabilidade
-* Boas Práticas de Engenharia de Software
-
----
-
-## Estrutura da Documentação
-
-```text
-docs/
-├── 01-product/
-├── 02-requirements/
-├── 03-architecture/
-├── 04-database/
-├── 05-api/
-├── 06-infrastructure/
-├── 07-ui/
-└── 08-decisions/
-```
-
+A pasta [docs](docs/) reúne o planejamento original. O que mudou durante a execução está em [docs/PROGRESSO.md](docs/PROGRESSO.md) e nos registros de decisão em [docs/08-decisions](docs/08-decisions/). Redis, RabbitMQ, Celery e WebSocket estavam previstos e ainda não foram adotados.
