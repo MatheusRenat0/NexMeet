@@ -19,6 +19,10 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:5173"]
     frontend_url: str = "http://localhost:5173"
 
+    upload_dir: str = "uploads"
+    foto_max_bytes: int = 5 * 1024 * 1024
+    fotos_por_sala: int = 10
+
     # A senha vem do .env; o padrão não carrega segredo.
     database_url: str = "mysql+pymysql://nexmeet@127.0.0.1:3307/nexmeet?charset=utf8mb4"
 

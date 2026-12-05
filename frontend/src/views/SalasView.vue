@@ -1,20 +1,35 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue'
+import { RouterLink } from 'vue-router'
 import { salasService } from '../services'
+import { mensagemDeErro } from '../services/api'
+import { perfilPermitido, SOMENTE_ADMIN } from '../services/permissoes'
+import { useAuthStore } from '../stores/auth'
+
+const auth = useAuthStore()
+const podeGerir = computed(() => perfilPermitido(auth.perfil, SOMENTE_ADMIN))
+const erro = ref('')
+const carregando = ref(true)
 
 const salas = ref([])
 const busca = ref('')
 const status = ref('todos')
 
-const ROTULOS = { disponivel: 'Disponível', ocupada: 'Ocupada', manutencao: 'Em manutenção' }
+const ROTULOS = { disponivel: 'Disponível', manutencao: 'Em manutenção', inativa: 'Inativa' }
 const CORES = {
   disponivel: 'bg-accent-soft text-accent',
-  ocupada: 'bg-line text-fg',
   manutencao: 'bg-alert/15 text-alert',
+  inativa: 'bg-line text-fg',
 }
 
 onMounted(async () => {
-  salas.value = await salasService.listar()
+  try {
+    salas.value = await salasService.listar()
+  } catch (e) {
+    erro.value = mensagemDeErro(e, 'Não foi possível carregar as salas.')
+  } finally {
+    carregando.value = false
+  }
 })
 
 const filtradas = computed(() => {
@@ -29,10 +44,12 @@ const filtradas = computed(() => {
 
 <template>
   <section>
-    <h1 class="text-2xl font-bold font-[family-name:var(--font-heading)] text-fg">Salas</h1>
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-1">
+      <h1 class="text-2xl font-bold font-[family-name:var(--font-heading)] text-fg">Salas</h1>
+      <RouterLink v-if="podeGerir" to="/salas/nova" data-testid="nova-sala" class="bg-primary hover:bg-primary/90 text-white text-sm font-semibold rounded-lg px-4 py-2">Nova sala</RouterLink>
+    </div>
     <p class="text-sm text-muted mb-6">Encontre a sala certa para a sua reunião.</p>
-
-    <p class="text-xs text-muted mb-4">Dados de demonstração — a integração com a API vem nas próximas fases.</p>
+    <p v-if="erro" class="text-sm text-alert mb-4" role="alert" data-testid="erro-api">{{ erro }}</p>
 
     <div class="flex flex-col sm:flex-row gap-3 mb-6">
       <input
@@ -49,12 +66,14 @@ const filtradas = computed(() => {
       >
         <option value="todos">Todos os status</option>
         <option value="disponivel">Disponível</option>
-        <option value="ocupada">Ocupada</option>
         <option value="manutencao">Em manutenção</option>
+        <option v-if="podeGerir" value="inativa">Inativa</option>
       </select>
     </div>
 
-    <div v-if="!filtradas.length" data-testid="vazio" class="bg-hover border border-line rounded-xl p-10 text-center">
+    <p v-if="carregando" class="text-sm text-muted">Carregando...</p>
+
+    <div v-else-if="!filtradas.length" data-testid="vazio" class="bg-hover border border-line rounded-xl p-10 text-center">
       <p class="font-medium text-fg">Nenhuma sala encontrada</p>
       <p class="text-sm text-muted mt-1">Ajuste a busca ou o filtro de status.</p>
       <button
@@ -72,8 +91,9 @@ const filtradas = computed(() => {
         data-testid="sala"
         class="bg-hover border border-line rounded-xl overflow-hidden flex flex-col"
       >
-        <div class="h-28 bg-gradient-to-br from-primary to-secondary/70 flex items-end p-4">
-          <span class="text-white/90 text-xs">{{ s.andar }}</span>
+        <div class="h-28 relative bg-gradient-to-br from-primary to-secondary/70 flex items-end p-4">
+          <img v-if="s.fotos.length" :src="s.fotos[0].src" :alt="`Foto da ${s.nome}`" class="absolute inset-0 w-full h-full object-cover" />
+          <span class="relative text-white text-xs bg-black/40 rounded px-1.5 py-0.5">{{ s.localizacao }}</span>
         </div>
         <div class="p-5 flex-1 flex flex-col">
           <div class="flex items-start justify-between gap-2">
@@ -86,12 +106,14 @@ const filtradas = computed(() => {
           <ul class="flex flex-wrap gap-1.5 mt-3">
             <li
               v-for="r in s.recursos"
-              :key="r"
+              :key="r.id"
               class="text-xs text-muted bg-panel border border-line rounded-md px-2 py-1"
             >
-              {{ r }}
+              {{ r.nome }}
             </li>
           </ul>
+          <p v-if="s.executiva" class="text-xs text-muted mt-3">Sala executiva: reservas exigem aprovação.</p>
+          <RouterLink v-if="podeGerir" :to="`/salas/${s.id}/editar`" :aria-label="`Editar ${s.nome}`" data-testid="editar" class="mt-4 self-end text-xs font-medium px-3 py-1.5 rounded-lg border border-line text-muted hover:text-fg hover:bg-panel">Editar</RouterLink>
         </div>
       </article>
     </div>

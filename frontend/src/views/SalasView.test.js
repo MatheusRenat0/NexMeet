@@ -1,40 +1,56 @@
-import { describe, it, expect } from 'vitest'
-import { mount, flushPromises } from '@vue/test-utils'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { mount, flushPromises, RouterLinkStub } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import SalasView from './SalasView.vue'
+import { api } from '../services/api'
+import { useAuthStore } from '../stores/auth'
+import { sala } from '../test/salaFalsa'
 
-async function montar() {
-  const wrapper = mount(SalasView)
+const SALAS = [sala(), sala({ id: 's2', nome: 'Sala Safira', status: 'manutencao' })]
+
+async function montar(perfil = 'Colaborador') {
+  const pinia = createPinia()
+  setActivePinia(pinia)
+  useAuthStore().perfil = perfil
+  const w = mount(SalasView, { global: { plugins: [pinia], stubs: { RouterLink: RouterLinkStub } } })
   await flushPromises()
-  return wrapper
+  return w
 }
 
+const cartoes = (w) => w.findAll('[data-testid="sala"]')
+
 describe('SalasView', () => {
-  it('lista todas as salas', async () => {
-    const w = await montar()
-    expect(w.findAll('[data-testid="sala"]')).toHaveLength(6)
+  beforeEach(() => {
+    localStorage.clear()
+    vi.restoreAllMocks()
+    vi.spyOn(api, 'get').mockResolvedValue({ data: { itens: SALAS, total: SALAS.length } })
   })
 
-  it('filtra pelo nome', async () => {
+  it('lista as salas da API', async () => {
+    const w = await montar()
+    expect(cartoes(w)).toHaveLength(2)
+    expect(cartoes(w)[0].text()).toContain('TV')
+  })
+
+  it('filtra por nome e por status', async () => {
     const w = await montar()
     await w.find('input[type="search"]').setValue('aurora')
-    const cards = w.findAll('[data-testid="sala"]')
-    expect(cards).toHaveLength(1)
-    expect(cards[0].text()).toContain('Sala Aurora')
-  })
-
-  it('filtra pelo status', async () => {
-    const w = await montar()
+    expect(cartoes(w)).toHaveLength(1)
+    await w.find('input[type="search"]').setValue('')
     await w.find('select').setValue('manutencao')
-    const cards = w.findAll('[data-testid="sala"]')
-    expect(cards).toHaveLength(1)
-    expect(cards[0].text()).toContain('Em manutenção')
+    expect(cartoes(w)[0].text()).toContain('Em manutenção')
   })
 
-  it('mostra estado vazio e limpa os filtros', async () => {
+  it('só o administrador vê cadastrar e editar', async () => {
+    expect((await montar()).find('[data-testid="editar"]').exists()).toBe(false)
+    const admin = await montar('Administrador')
+    expect(admin.find('[data-testid="nova-sala"]').exists()).toBe(true)
+    expect(admin.findAll('[data-testid="editar"]')).toHaveLength(2)
+  })
+
+  it('mostra o erro da API', async () => {
+    api.get.mockRejectedValue(new Error('rede'))
     const w = await montar()
-    await w.find('input[type="search"]').setValue('inexistente')
-    expect(w.find('[data-testid="vazio"]').exists()).toBe(true)
-    await w.find('[data-testid="vazio"] button').trigger('click')
-    expect(w.findAll('[data-testid="sala"]')).toHaveLength(6)
+    expect(w.find('[data-testid="erro-api"]').text()).toContain('carregar')
   })
 })

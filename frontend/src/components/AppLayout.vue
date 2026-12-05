@@ -239,7 +239,7 @@ function sair() {
         </header>
 
         <main class="mbx-main-card">
-          <RouterView />
+          <RouterView :key="$route.path" />
         </main>
       </div>
     </div>

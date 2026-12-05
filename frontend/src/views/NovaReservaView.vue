@@ -4,7 +4,7 @@ import { useRouter, useRoute, RouterLink } from 'vue-router'
 import DateField from '../components/DateField.vue'
 import TimeField from '../components/TimeField.vue'
 import SelectField from '../components/SelectField.vue'
-import { reservasService, salasService } from '../services'
+import { reservasService, salasDemoService } from '../services'
 import { validarReserva, HORARIO_COMERCIAL } from '../services/reservas'
 import { formatarData } from '../services/mockData'
 import { useAuthStore } from '../stores/auth'
@@ -39,7 +39,7 @@ const inicioAte = mudar(HORARIO_COMERCIAL.fim, -30)
 const fimDe = mudar(HORARIO_COMERCIAL.inicio, 30)
 
 onMounted(async () => {
-  ;[salas.value, reservas.value] = await Promise.all([salasService.listar(), reservasService.listar()])
+  ;[salas.value, reservas.value] = await Promise.all([salasDemoService.listar(), reservasService.listar()])
 })
 
 const opcoesSala = computed(() =>

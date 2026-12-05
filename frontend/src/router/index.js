@@ -7,6 +7,7 @@ import RedefinirSenhaView from '../views/RedefinirSenhaView.vue'
 import AppLayout from '../components/AppLayout.vue'
 import DashboardView from '../views/DashboardView.vue'
 import SalasView from '../views/SalasView.vue'
+import SalaFormView from '../views/SalaFormView.vue'
 import CalendarioView from '../views/CalendarioView.vue'
 import NovaReservaView from '../views/NovaReservaView.vue'
 import UsuariosView from '../views/UsuariosView.vue'
@@ -31,6 +32,8 @@ const router = createRouter({
         { path: 'calendario', name: 'calendario', component: CalendarioView },
         { path: 'reservas/nova', name: 'nova-reserva', component: NovaReservaView, meta: { roles: PODE_RESERVAR } },
         { path: 'salas', name: 'salas', component: SalasView },
+        { path: 'salas/nova', name: 'nova-sala', component: SalaFormView, meta: { roles: SOMENTE_ADMIN } },
+        { path: 'salas/:id/editar', name: 'editar-sala', component: SalaFormView, meta: { roles: SOMENTE_ADMIN } },
         { path: 'usuarios', name: 'usuarios', component: UsuariosView, meta: { roles: SOMENTE_ADMIN } },
         { path: 'usuarios/novo', name: 'novo-usuario', component: NovoUsuarioView, meta: { roles: SOMENTE_ADMIN } },
         { path: 'usuarios/:id/editar', name: 'editar-usuario', component: EditarUsuarioView, meta: { roles: SOMENTE_ADMIN } },

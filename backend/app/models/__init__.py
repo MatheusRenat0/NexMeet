@@ -102,6 +102,13 @@ class Sala(ComId, Base):
     status: Mapped[StatusSala] = mapped_column(enum_de(StatusSala), default=StatusSala.DISPONIVEL)
     criado_em: Mapped[datetime] = mapped_column(default=agora)
 
+    recursos: Mapped[list["Recurso"]] = relationship(
+        secondary="sala_recurso", order_by="Recurso.nome", lazy="selectin"
+    )
+    fotos: Mapped[list["SalaFoto"]] = relationship(
+        cascade="all, delete-orphan", order_by="SalaFoto.url", lazy="selectin"
+    )
+
 
 class Recurso(ComId, Base):
     __tablename__ = "recursos"
