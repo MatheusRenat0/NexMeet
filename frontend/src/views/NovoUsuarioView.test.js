@@ -3,7 +3,7 @@ import { mount, flushPromises, RouterLinkStub } from '@vue/test-utils'
 import NovoUsuarioView from './NovoUsuarioView.vue'
 import { createPinia } from 'pinia'
 import SelectField from '../components/SelectField.vue'
-import { usuariosService } from '../services'
+import { instalarApiFalsa } from '../test/apiFalsa'
 
 const push = vi.fn()
 vi.mock('vue-router', () => ({
@@ -33,7 +33,11 @@ const enviar = async (w) => {
 const SENHA = 'senha-forte-1'
 
 describe('NovoUsuarioView', () => {
-  beforeEach(() => push.mockReset())
+  let falsa
+  beforeEach(() => {
+    push.mockReset()
+    falsa = instalarApiFalsa()
+  })
 
   it('não envia e mostra erros inline com o formulário vazio', async () => {
     const w = await montar()
@@ -99,14 +103,20 @@ describe('NovoUsuarioView', () => {
     expect(w.find('[data-testid="aviso-primeiro-acesso"]').text()).toContain('trocar')
   })
 
-  it('cadastra o usuário, marca troca de senha no primeiro acesso e não guarda a senha', async () => {
+  it('envia os dados normalizados para a API e volta para a lista', async () => {
     const w = await montar()
     await preencher(w, { nome: '  Maria da Silva ', email: ' Maria@Empresa.com ', perfil: 'Coordenador', senha: SENHA, confirmarSenha: SENHA })
     await enviar(w)
+    expect(falsa.post).toHaveBeenCalledWith('/usuarios', { nome: 'Maria da Silva', email: 'maria@empresa.com', perfil: 'coordenador', senha: SENHA })
     expect(push).toHaveBeenCalledWith('/usuarios')
-    const criado = (await usuariosService.listar()).find((u) => u.email === 'maria@empresa.com')
-    expect(criado).toMatchObject({ nome: 'Maria da Silva', perfil: 'Coordenador', ativo: true, trocarSenhaNoPrimeiroAcesso: true })
-    expect(JSON.stringify(criado)).not.toContain(SENHA)
-    expect(criado).not.toHaveProperty('senha')
+  })
+
+  it('mostra no campo o e-mail recusado pela API', async () => {
+    const w = await montar()
+    falsa.post.mockRejectedValue({ response: { status: 409, data: { detail: 'Já existe um usuário com este e-mail.' } } })
+    await preencher(w, { nome: 'Maria da Silva', email: 'maria@empresa.com', perfil: 'Coordenador', senha: SENHA, confirmarSenha: SENHA })
+    await enviar(w)
+    expect(w.find('[data-testid="erro-email"]').text()).toContain('Já existe')
+    expect(push).not.toHaveBeenCalled()
   })
 })

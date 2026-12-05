@@ -18,6 +18,7 @@
 ## Autenticação — `/auth`
 | Método | Rota | Descrição | Requisito |
 |---|---|---|---|
+| GET | `/auth/me` | Dados do usuário logado | RF-01 |
 | POST | `/auth/login` | Autentica e retorna access + refresh token | RF-01, RF-02 |
 | POST | `/auth/refresh` | Renova o access token | RF-02 |
 | POST | `/auth/logout` | Invalida o token atual | RF-03 |
@@ -32,7 +33,8 @@
 | POST | `/usuarios` | Cria usuário | Administrador |
 | GET | `/usuarios/{id}` | Detalha usuário | Administrador |
 | PUT | `/usuarios/{id}` | Edita usuário | Administrador |
-| PATCH | `/usuarios/{id}/ativar` | Ativa/inativa usuário | Administrador |
+| PATCH | `/usuarios/{id}/ativar` | Ativa/inativa usuário (`{ "ativo": bool }`) | Administrador |
+| GET | `/usuarios/{id}/historico` | Histórico de alterações | Administrador |
 
 ## Salas — `/salas`
 | Método | Rota | Descrição | Perfil |

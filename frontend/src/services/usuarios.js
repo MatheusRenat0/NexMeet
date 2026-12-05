@@ -1,4 +1,4 @@
-import { PERFIS } from './mockUsuarios'
+import { TODOS as PERFIS } from './permissoes'
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 

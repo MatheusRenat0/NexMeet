@@ -1,32 +1,54 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, Response
+from sqlalchemy.orm import Session
 
-from app.auth.dependencies import get_current_user
-from app.auth.jwt import create_access_token
-from app.schemas.auth import LoginRequest, TokenResponse
+from app.auth.dependencies import sessao_atual, usuario_autenticado
+from app.database.session import get_db
+from app.models import Sessao, Usuario
+from app.schemas import auth as schemas
+from app.schemas.usuarios import UsuarioSaida
+from app.services import auth as service
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-# TODO: substituir por consulta real no banco (tabela `usuarios`) quando o
-# MySQL tiver os usuários reais (etapa 2). Por enquanto valida contra um usuário
-# fixo só para exercitar o fluxo de request/response.
-_USUARIO_TESTE = {"email": "admin@nexmeet.com", "senha": "123456"}
+
+@router.post("/login", response_model=schemas.TokenResponse)
+def login(dados: schemas.LoginRequest, db: Session = Depends(get_db)):
+    return service.login(db, dados.email, dados.senha)
 
 
-@router.post("/login", response_model=TokenResponse)
-def login(payload: LoginRequest):
-    if payload.email != _USUARIO_TESTE["email"] or payload.senha != _USUARIO_TESTE["senha"]:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="E-mail ou senha inválidos",
-        )
-
-    access_token = create_access_token(subject=payload.email)
-    return TokenResponse(access_token=access_token)
+@router.post("/refresh", response_model=schemas.TokenResponse)
+def refresh(dados: schemas.RefreshRequest, db: Session = Depends(get_db)):
+    return service.renovar(db, dados.refresh_token)
 
 
-@router.get("/me")
-def read_current_user(current_user_email: str = Depends(get_current_user)):
-    """Rota protegida: só responde com um token válido no header
-    Authorization. Serve pra confirmar que o fluxo de autenticação
-    funciona ponta a ponta."""
-    return {"email": current_user_email}
+@router.post("/logout", status_code=204)
+def logout(sessao: Sessao = Depends(sessao_atual), db: Session = Depends(get_db)):
+    service.logout(db, sessao)
+    return Response(status_code=204)
+
+
+@router.get("/me", response_model=UsuarioSaida)
+def me(usuario: Usuario = Depends(usuario_autenticado)):
+    return usuario
+
+
+@router.post("/forgot-password", status_code=202)
+def forgot_password(dados: schemas.RecuperarRequest, db: Session = Depends(get_db)):
+    service.solicitar_recuperacao(db, dados.email)
+    return {"enviado": True}
+
+
+@router.post("/reset-password", status_code=204)
+def reset_password(dados: schemas.RedefinirRequest, db: Session = Depends(get_db)):
+    service.redefinir_senha(db, dados.token, dados.nova)
+    return Response(status_code=204)
+
+
+@router.put("/change-password", status_code=204)
+def change_password(
+    dados: schemas.AlterarSenhaRequest,
+    sessao: Sessao = Depends(sessao_atual),
+    db: Session = Depends(get_db),
+):
+    service.alterar_senha(db, sessao, dados.atual, dados.nova)
+    return Response(status_code=204)

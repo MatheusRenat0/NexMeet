@@ -23,8 +23,25 @@ salas ──< sala_fotos
 | senha_hash | varchar | bcrypt |
 | perfil | enum | administrador, coordenador, colaborador, visitante |
 | ativo | boolean | default true |
+| trocar_senha | boolean | senha temporária (primeiro acesso) |
 | criado_em | timestamp | |
 | atualizado_em | timestamp | |
+
+### `sessoes`
+Uma por login; revogável.
+
+| Campo | Observação |
+|---|---|
+| id, usuario_id | FK → usuarios |
+| token_hash | SHA-256 do refresh token vigente |
+| expira_em, revogada_em, criado_em | |
+
+### `tokens_recuperacao`
+| Campo | Observação |
+|---|---|
+| id, usuario_id | FK → usuarios |
+| token_hash | SHA-256 do token do link |
+| expira_em, usado_em | uso único, 30 minutos |
 
 ### `salas`
 | Campo | Tipo | Observação |
