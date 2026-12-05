@@ -43,7 +43,12 @@
 | POST | `/salas` | Cadastra sala | Administrador |
 | GET | `/salas/{id}` | Detalha sala | Todos |
 | PUT | `/salas/{id}` | Edita sala | Administrador |
-| PATCH | `/salas/{id}/manutencao` | Marca em manutenção | Administrador |
+| PATCH | `/salas/{id}/manutencao` | Liga/desliga manutenção (`{ "em_manutencao": bool }`) | Administrador |
+| PATCH | `/salas/{id}/ativar` | Inativa/reativa (`{ "ativa": bool }`) | Administrador |
+| DELETE | `/salas/{id}` | Exclui sala sem reservas (RN-14) | Administrador |
+| POST | `/salas/{id}/fotos` | Envia foto (multipart `arquivo`; JPG, PNG, WebP; 5 MB) | Administrador |
+| DELETE | `/salas/{id}/fotos/{foto_id}` | Remove foto | Administrador |
+| GET | `/recursos` | Lista recursos disponíveis | Todos |
 | GET | `/salas/{id}/disponibilidade` | Consulta horários livres | Todos |
 
 ## Reservas — `/reservas`

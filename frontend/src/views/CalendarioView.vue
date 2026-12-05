@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
-import { reservasService, salasService } from '../services'
+import { reservasService, salasDemoService } from '../services'
 import { formatarData } from '../services/mockData'
 
 const hoje = new Date()
@@ -11,7 +11,7 @@ const reservas = ref([])
 const salas = ref([])
 
 onMounted(async () => {
-  ;[reservas.value, salas.value] = await Promise.all([reservasService.listar(), salasService.listar()])
+  ;[reservas.value, salas.value] = await Promise.all([reservasService.listar(), salasDemoService.listar()])
 })
 
 const DIAS_SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']

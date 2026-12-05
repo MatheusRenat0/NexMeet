@@ -4,7 +4,8 @@ import { validarReserva } from './reservas'
 // Interface assíncrona estável: ao integrar a API, só o corpo destas funções muda.
 const resolver = (valor) => Promise.resolve(structuredClone(valor))
 
-export const salasService = {
+// Salas fictícias usadas só pelas reservas simuladas (calendário e nova reserva).
+export const salasDemoService = {
   listar: () => resolver(salas),
 }
 
@@ -43,3 +44,4 @@ export const reservasService = {
 }
 
 export { usuariosService } from './usuariosApi'
+export { salasService } from './salasApi'

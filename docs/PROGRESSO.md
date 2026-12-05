@@ -23,14 +23,20 @@ Base: plano de execução da auditoria (ondas 0 a 7). Decisões Q1 a Q6 ainda n�
 - Autenticação e usuários reais: scrypt, refresh token rotativo e revogável, RBAC no backend, CRUD com histórico, log de login; contas demo removidas. Isso encerra as pendências de autenticação e usuários das linhas acima.
 - Dependências do backend atualizadas. Restam 5 alertas moderados no frontend (ferramenta de teste; correção exige mudança incompatível).
 
+## Etapa 3: salas
+- API e telas de salas: cadastro, edição, recursos, fotos, manutenção, inativação e exclusão (RN-14), com auditoria.
+- Fotos em disco (`backend/uploads`), públicas por URL de nome aleatório. No deploy precisam de volume e entrar no backup.
+
 ## Pendências
+- Manutenção é um status ligado/desligado; RF-11 fala em período (falta modelar datas).
+- Calendário e nova reserva ainda usam salas e reservas fictícias.
+- `/salas/{id}/disponibilidade` fica para a etapa de reservas.
 - Envio de e-mail (recuperação de senha em produção).
 - Limite de tentativas de login.
 - Política de senha oficial (hoje: mínimo de 8 caracteres).
 - Tokens ficam no storage do navegador; avaliar cookie HttpOnly antes de produção.
 
 ## Próximas etapas
-1. Salas (API, cadastro, recursos, fotos, manutenção).
-2. Reservas, com horário comercial e feriados.
-3. Calendário; depois dashboard, relatórios, notificações e auditoria.
-4. Docker completo, CI e deploy.
+1. Reservas, com horário comercial e feriados.
+2. Calendário; depois dashboard, relatórios, notificações e auditoria.
+3. Docker completo, CI e deploy.
