@@ -11,7 +11,7 @@ Toda a aplicação roda em containers Docker, orquestrados via `docker-compose`,
 | `nginx` | nginx:alpine | 80/443 | Reverse proxy, serve frontend estático |
 | `frontend` | node (build) → nginx | 8080 | SPA Vue.js |
 | `backend` | python:3.12-slim | 8000 | API FastAPI |
-| `postgres` | postgres:16 | 5432 | Banco de dados |
+| `mysql` | mysql:8.4 | 3306 (3307 no host) | Banco de dados |
 | `redis` | redis:7-alpine | 6379 | Cache e broker auxiliar |
 | `rabbitmq` | rabbitmq:3-management | 5672 / 15672 | Fila de mensagens |
 | `celery-worker` | mesma imagem do backend | — | Processa tarefas assíncronas |
@@ -20,7 +20,7 @@ Toda a aplicação roda em containers Docker, orquestrados via `docker-compose`,
 
 Centralizadas em `.env` (não versionado), com `.env.example` como referência. Categorias:
 
-- **Banco de dados:** `DATABASE_URL`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`
+- **Banco de dados:** `DATABASE_URL`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD`, `MYSQL_DATABASE`, `MYSQL_PORT`
 - **JWT:** `JWT_SECRET_KEY`, `JWT_ALGORITHM`, `ACCESS_TOKEN_EXPIRE_MINUTES`, `REFRESH_TOKEN_EXPIRE_DAYS`
 - **Redis:** `REDIS_URL`
 - **RabbitMQ/Celery:** `CELERY_BROKER_URL`, `CELERY_RESULT_BACKEND`
@@ -37,7 +37,7 @@ Centralizadas em `.env` (não versionado), com `.env.example` como referência. 
 
 ## 5. Backup
 
-- Backup diário do PostgreSQL via `pg_dump`, armazenado fora do container (volume dedicado ou storage externo).
+- Backup diário do MySQL via `mysqldump`, armazenado fora do container (volume dedicado ou storage externo).
 - Retenção sugerida: 7 backups diários + 4 semanais.
 
 ## 6. Deploy (visão geral)

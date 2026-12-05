@@ -94,7 +94,7 @@ salas ──< sala_fotos
 | entidade | varchar | ex.: "reserva", "usuario", "sala" |
 | entidade_id | UUID | |
 | acao | enum | criação, edição, cancelamento, exclusão, login |
-| detalhes | jsonb | payload antes/depois |
+| detalhes | json | payload antes/depois |
 | criado_em | timestamp | |
 
 ## 3. Índices recomendados
@@ -104,6 +104,9 @@ salas ──< sala_fotos
 - `logs_auditoria (entidade, entidade_id)` — para consulta de histórico por registro.
 
 ## 4. Observações de modelagem
+
+- Banco MySQL 8 (ADR-0003). IDs UUID gravados como `CHAR(32)`; datas em `DATETIME`, sempre em UTC.
+- O MySQL não tem restrição que impeça períodos sobrepostos: ao criar ou alterar reserva, o Service deve travar a linha da sala (`SELECT ... FOR UPDATE`) na mesma transação, antes de checar o conflito.
 
 - Conflito de horário (RN-01) deve ser validado na camada de Service, mas o índice em `(sala_id, inicio, fim)` acelera a query de checagem.
 - `recorrencia_grupo_id` permite cancelar/editar toda a série sem duplicar lógica (RN-08).

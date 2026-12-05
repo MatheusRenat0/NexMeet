@@ -37,7 +37,7 @@ Além do valor de produto, o NexMeet é um projeto de portfólio com o objetivo 
 - Arquitetura em camadas
 - APIs REST
 - Docker e conteinerização
-- PostgreSQL e modelagem de dados
+- MySQL e modelagem de dados
 - Processamento assíncrono (Celery, RabbitMQ, Redis)
 - Controle de acesso (RBAC)
 - DevOps, CI/CD e monitoramento

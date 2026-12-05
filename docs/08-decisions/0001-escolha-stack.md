@@ -1,6 +1,6 @@
 # ADR-0001 — Escolha da stack tecnológica
 
-**Status:** Aceito
+**Status:** Aceito (banco de dados substituído pelo ADR-0003)
 **Data:** 2026-07-20
 
 ## Contexto

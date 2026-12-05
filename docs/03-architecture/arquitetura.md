@@ -23,7 +23,7 @@ Arquitetura em camadas, containerizada, com processamento assíncrono para taref
               │              │            │             │
               │              └─────Celery Workers───────┘
               │                           │
-              └─────────────────── PostgreSQL ───────────┘
+              └─────────────────── MySQL ────────────────┘
 ```
 
 Toda a stack sobe via **Docker Compose**.
@@ -35,7 +35,7 @@ Toda a stack sobe via **Docker Compose**.
 | **Nginx** | Reverse proxy, ponto único de entrada, serve o build estático do frontend |
 | **Frontend (Vue.js 3)** | SPA: telas de reserva, calendário (FullCalendar), dashboard (Chart.js) |
 | **Backend (FastAPI)** | API REST, autenticação JWT, regras de negócio, validações |
-| **PostgreSQL** | Persistência principal (usuários, salas, reservas, auditoria) |
+| **MySQL 8** | Persistência principal (usuários, salas, reservas, auditoria) |
 | **Redis** | Cache de disponibilidade de salas e sessões; broker auxiliar |
 | **RabbitMQ** | Fila de mensagens para tarefas assíncronas |
 | **Celery** | Workers que processam envio de e-mail, geração de relatórios, lembretes |
@@ -58,7 +58,7 @@ Router (FastAPI)  →  Service (regras de negócio)  →  Repository (acesso a d
 
 1. Frontend envia `POST /reservas`.
 2. Backend valida conflito, horário e capacidade (síncrono, resposta imediata).
-3. Reserva é persistida no PostgreSQL.
+3. Reserva é persistida no MySQL.
 4. Backend publica evento "reserva_criada" no RabbitMQ.
 5. Worker Celery consome o evento e dispara e-mail de confirmação.
 6. Backend emite evento via WebSocket para atualizar o calendário em tempo real de outros usuários conectados.

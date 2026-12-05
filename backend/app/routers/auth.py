@@ -7,7 +7,7 @@ from app.schemas.auth import LoginRequest, TokenResponse
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 # TODO: substituir por consulta real no banco (tabela `usuarios`) quando o
-# Postgres estiver conectado (Fase 2). Por enquanto valida contra um usuário
+# MySQL tiver os usuários reais (etapa 2). Por enquanto valida contra um usuário
 # fixo só para exercitar o fluxo de request/response.
 _USUARIO_TESTE = {"email": "admin@nexmeet.com", "senha": "123456"}
 

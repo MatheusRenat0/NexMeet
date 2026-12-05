@@ -1,0 +1,147 @@
+"""Tabelas de docs/04-database/modelagem-banco.md. Datas gravadas sempre em UTC."""
+import enum
+import uuid
+from datetime import date, datetime, timezone
+
+from sqlalchemy import JSON, CheckConstraint, Column, Enum, ForeignKey, Index, String, Table
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.database.base import Base
+
+
+def agora() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def enum_de(tipo: type[enum.Enum]) -> Enum:
+    # Grava o valor ("administrador"), não o nome do membro.
+    return Enum(tipo, values_callable=lambda t: [m.value for m in t])
+
+
+class Perfil(enum.Enum):
+    ADMINISTRADOR = "administrador"
+    COORDENADOR = "coordenador"
+    COLABORADOR = "colaborador"
+    VISITANTE = "visitante"
+
+
+class StatusSala(enum.Enum):
+    DISPONIVEL = "disponivel"
+    MANUTENCAO = "manutencao"
+    INATIVA = "inativa"
+
+
+class StatusReserva(enum.Enum):
+    PENDENTE = "pendente"
+    CONFIRMADA = "confirmada"
+    CANCELADA = "cancelada"
+
+
+class Recorrencia(enum.Enum):
+    DIARIA = "diaria"
+    SEMANAL = "semanal"
+    MENSAL = "mensal"
+
+
+class Acao(enum.Enum):
+    CRIACAO = "criacao"
+    EDICAO = "edicao"
+    CANCELAMENTO = "cancelamento"
+    EXCLUSAO = "exclusao"
+    LOGIN = "login"
+
+
+class ComId:
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+
+
+class Usuario(ComId, Base):
+    __tablename__ = "usuarios"
+
+    nome: Mapped[str] = mapped_column(String(120))
+    email: Mapped[str] = mapped_column(String(254), unique=True)
+    senha_hash: Mapped[str] = mapped_column(String(255))
+    perfil: Mapped[Perfil] = mapped_column(enum_de(Perfil))
+    ativo: Mapped[bool] = mapped_column(default=True)
+    criado_em: Mapped[datetime] = mapped_column(default=agora)
+    atualizado_em: Mapped[datetime] = mapped_column(default=agora, onupdate=agora)
+
+
+class Sala(ComId, Base):
+    __tablename__ = "salas"
+    __table_args__ = (CheckConstraint("capacidade > 0", name="capacidade_positiva"),)
+
+    nome: Mapped[str] = mapped_column(String(120))
+    capacidade: Mapped[int]
+    localizacao: Mapped[str] = mapped_column(String(120))
+    executiva: Mapped[bool] = mapped_column(default=False)
+    status: Mapped[StatusSala] = mapped_column(enum_de(StatusSala), default=StatusSala.DISPONIVEL)
+    criado_em: Mapped[datetime] = mapped_column(default=agora)
+
+
+class Recurso(ComId, Base):
+    __tablename__ = "recursos"
+
+    nome: Mapped[str] = mapped_column(String(60), unique=True)
+
+
+sala_recurso = Table(
+    "sala_recurso",
+    Base.metadata,
+    Column("sala_id", ForeignKey("salas.id", ondelete="CASCADE"), primary_key=True),
+    Column("recurso_id", ForeignKey("recursos.id", ondelete="CASCADE"), primary_key=True),
+)
+
+
+class SalaFoto(ComId, Base):
+    __tablename__ = "sala_fotos"
+
+    sala_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("salas.id", ondelete="CASCADE"))
+    url: Mapped[str] = mapped_column(String(500))
+
+
+class Reserva(ComId, Base):
+    __tablename__ = "reservas"
+    __table_args__ = (
+        CheckConstraint("fim > inicio", name="periodo_valido"),
+        Index(None, "sala_id", "inicio", "fim"),
+    )
+
+    # Sem CASCADE: o histórico de reservas é preservado (RN-13, RN-14).
+    usuario_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("usuarios.id"))
+    sala_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("salas.id"))
+    inicio: Mapped[datetime]
+    fim: Mapped[datetime]
+    status: Mapped[StatusReserva] = mapped_column(enum_de(StatusReserva))
+    motivo: Mapped[str] = mapped_column(String(255))
+    recorrencia: Mapped[Recorrencia | None] = mapped_column(enum_de(Recorrencia))
+    recorrencia_grupo_id: Mapped[uuid.UUID | None] = mapped_column(index=True)
+    aprovado_por: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("usuarios.id"))
+    criado_em: Mapped[datetime] = mapped_column(default=agora)
+
+
+class Participante(ComId, Base):
+    __tablename__ = "participantes"
+
+    reserva_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("reservas.id", ondelete="CASCADE"))
+    nome: Mapped[str] = mapped_column(String(120))
+    email: Mapped[str] = mapped_column(String(254))
+
+
+class Feriado(ComId, Base):
+    __tablename__ = "feriados"
+
+    data: Mapped[date] = mapped_column(unique=True)
+    descricao: Mapped[str] = mapped_column(String(120))
+
+
+class LogAuditoria(ComId, Base):
+    __tablename__ = "logs_auditoria"
+    __table_args__ = (Index(None, "entidade", "entidade_id"),)
+
+    usuario_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("usuarios.id"))
+    entidade: Mapped[str] = mapped_column(String(40))
+    entidade_id: Mapped[uuid.UUID]
+    acao: Mapped[Acao] = mapped_column(enum_de(Acao))
+    detalhes: Mapped[dict | None] = mapped_column(JSON)
+    criado_em: Mapped[datetime] = mapped_column(default=agora)

@@ -59,7 +59,7 @@ Mais do que um sistema de reservas, o NexMeet é um projeto de portfólio criado
 
 ### Banco de Dados
 
-* PostgreSQL
+* MySQL 8
 
 ### Infraestrutura
 
@@ -87,7 +87,7 @@ Mais do que um sistema de reservas, o NexMeet é um projeto de portfólio criado
       │                         │
       └────────────┬────────────┘
                    │
-              PostgreSQL
+                MySQL
                    │
          Redis • RabbitMQ
 ```
@@ -140,7 +140,7 @@ Este projeto tem como objetivo consolidar conhecimentos em:
 * Arquitetura em Camadas
 * APIs REST
 * Docker e Conteinerização
-* PostgreSQL
+* MySQL 8
 * Processamento Assíncrono
 * Controle de Acesso (RBAC)
 * DevOps
