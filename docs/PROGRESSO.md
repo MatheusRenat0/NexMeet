@@ -33,16 +33,22 @@ Base: plano de execução da auditoria (ondas 0 a 7). Decisões Q1 a Q6 ainda n�
 - Telas: nova/editar reserva, ações no calendário e Configurações.
 - Decisões a confirmar: Administrador também aprova; editar reserva de sala executiva volta a pendente; editar altera só uma ocorrência.
 
+## Etapa 5: dashboard e notificações
+- KPIs, ranking, horários de pico e dias, por período (Administrador e Coordenador).
+- Notificações no sistema e por e-mail (com SMTP configurado), lembrete único antes da reunião (ADR-0004).
+- Ocupação: horas confirmadas / (salas ativas × dias sem feriado × horário comercial). Fins de semana contam.
+
 ## Pendências
-- Notificações de mudança de status (RN-16) ficam para a etapa de notificações.
-- Dashboard ainda usa dados fictícios.
+- Tempo real por WebSocket (RF-30) e fila externa (RNF-02).
+- E-mail ainda não testado com um servidor SMTP real.
+- Reservas por setor: não existe o campo.
 - Manutenção é um status ligado/desligado; RF-11 fala em período (falta modelar datas).
-- Envio de e-mail (recuperação de senha em produção).
+- Configurar SMTP em produção.
 - Limite de tentativas de login.
 - Política de senha oficial (hoje: mínimo de 8 caracteres).
 - Tokens ficam no storage do navegador; avaliar cookie HttpOnly antes de produção.
 
 ## Próximas etapas
 1. Calendário (dia/semana, filtros, arrastar).
-2. Depois, dashboard, relatórios, notificações e auditoria.
+2. Relatórios e consulta de auditoria.
 3. Docker completo, CI e deploy.

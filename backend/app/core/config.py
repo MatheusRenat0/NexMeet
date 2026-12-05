@@ -22,6 +22,19 @@ class Settings(BaseSettings):
     # Horário comercial e feriados valem neste fuso; o banco grava UTC.
     fuso: str = "America/Sao_Paulo"
 
+    # E-mail: sem SMTP_HOST as notificações ficam só no sistema.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_remetente: str = "nao-responda@nexmeet.local"
+    smtp_tls: bool = True
+
+    # Lembrete antes da reunião (RN-17) e frequência do processamento em segundo plano.
+    lembrete_minutos: int = 30
+    tarefas_ativas: bool = True
+    tarefas_intervalo_segundos: int = 60
+
     upload_dir: str = "uploads"
     foto_max_bytes: int = 5 * 1024 * 1024
     fotos_por_sala: int = 10
