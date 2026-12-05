@@ -90,3 +90,19 @@ def test_dashboard_restrito_e_calculado(client, db):
     assert por_hora["10h"] >= 1 and por_hora["11h"] >= 1
     ruim = {"de": DIA.isoformat(), "ate": (DIA - timedelta(days=1)).isoformat()}
     assert client.get(f"{API}/dashboard/kpis", headers=admin, params=ruim).status_code == 400
+
+
+def test_base_do_dashboard_traz_escritorio_e_nao_expoe_participantes(client, db):
+    _, colaborador = como(client, db)
+    _, admin = como(client, db, Perfil.ADMINISTRADOR)
+    sala = nova_sala(db)
+    sala.escritorio = "Matriz"
+    db.commit()
+    convidado = {"nome": "Bia", "email": "bia@exemplo.com"}
+    reservar(client, colaborador, corpo(sala, participantes=[convidado]))
+    periodo = {"de": DIA.isoformat(), "ate": DIA.isoformat()}
+    assert client.get(f"{API}/dashboard/base", headers=colaborador, params=periodo).status_code == 403
+    r = client.get(f"{API}/dashboard/base", headers=admin, params=periodo)
+    linha = next(x for x in r.json()["reservas"] if x["sala"] == sala.nome)
+    assert linha["escritorio"] == "Matriz" and linha["minutos"] == 60 and linha["hora"] == 10
+    assert "bia@exemplo.com" not in r.text

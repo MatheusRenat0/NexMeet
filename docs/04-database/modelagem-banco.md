@@ -50,6 +50,7 @@ Uma por login; revogável.
 | nome | varchar | |
 | capacidade | int | |
 | andar / localizacao | varchar | |
+| escritorio | varchar | opcional; usado nos filtros do dashboard |
 | executiva | boolean | define se exige aprovação (RN-06) |
 | status | enum | disponível, manutenção, inativa |
 | criado_em | timestamp | |

@@ -29,6 +29,7 @@ def salvar(db: Session, autor: Usuario, dados, sala_id: uuid.UUID | None = None)
     # RN-15: mudar a capacidade não mexe nas reservas já confirmadas.
     sala.nome, sala.capacidade = dados.nome, dados.capacidade
     sala.localizacao, sala.executiva = dados.localizacao, dados.executiva
+    sala.escritorio = dados.escritorio
     sala.recursos = _recursos(db, dados.recurso_ids)
     db.add(sala)
     db.flush()

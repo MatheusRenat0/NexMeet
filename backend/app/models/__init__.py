@@ -97,7 +97,8 @@ class Sala(ComId, Base):
 
     nome: Mapped[str] = mapped_column(String(120))
     capacidade: Mapped[int]
-    localizacao: Mapped[str] = mapped_column(String(120))
+    localizacao: Mapped[str] = mapped_column(String(120))  # andar
+    escritorio: Mapped[str] = mapped_column(String(120), default="", server_default="")
     executiva: Mapped[bool] = mapped_column(default=False)
     status: Mapped[StatusSala] = mapped_column(enum_de(StatusSala), default=StatusSala.DISPONIVEL)
     criado_em: Mapped[datetime] = mapped_column(default=agora)
