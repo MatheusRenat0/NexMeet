@@ -25,9 +25,9 @@ class RecuperarRequest(BaseModel):
 
 class RedefinirRequest(BaseModel):
     token: str
-    nova: str = SENHA
+    nova: SENHA
 
 
 class AlterarSenhaRequest(BaseModel):
     atual: str = Field(max_length=128)
-    nova: str = SENHA
+    nova: SENHA

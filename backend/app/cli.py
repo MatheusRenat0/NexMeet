@@ -20,7 +20,7 @@ def main() -> None:
     criar.add_argument("nome")
     args = parser.parse_args()
 
-    senha = getpass.getpass("Senha (mínimo 8 caracteres): ")
+    senha = getpass.getpass("Senha (mínimo 8, com letra e número): ")
     if senha != getpass.getpass("Repita a senha: "):
         sys.exit("As senhas não conferem.")
     try:
