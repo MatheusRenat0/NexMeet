@@ -41,7 +41,7 @@ async function enviar() {
         <p class="text-alert">{{ erros.geral }}</p>
         <RouterLink to="/recuperar-senha" class="font-medium text-accent hover:underline">Pedir um novo link</RouterLink>
       </div>
-      <SenhaField id="nova" v-model="form.nova" label="Nova senha" :erro="erros.nova" :placeholder="`Mínimo de ${SENHA_MINIMA} caracteres`" />
+      <SenhaField id="nova" v-model="form.nova" label="Nova senha" :erro="erros.nova" :placeholder="`Mínimo de ${SENHA_MINIMA}, com letra e número`" />
       <SenhaField id="confirmar" v-model="form.confirmar" label="Confirmar nova senha" :erro="erros.confirmar" placeholder="Repita a senha" />
       <button type="submit" :disabled="salvando" class="w-full bg-primary hover:bg-primary/90 disabled:opacity-70 text-white text-sm font-semibold rounded-lg py-2.5">
         {{ salvando ? 'Salvando...' : 'Redefinir senha' }}

@@ -65,7 +65,10 @@ Base: plano de execução da auditoria (ondas 0 a 7). Decisões Q1 a Q6 ainda n�
 - Cada usuário tem um setor; a reserva conta para o setor de quem a organizou (o atual, sem histórico de mudanças).
 - Disponível no calendário, no dashboard e nos relatórios (RF-22).
 
+## Política de senha
+- 8 a 128 caracteres, com ao menos uma letra e um número; validada no backend e no formulário. Vale para novas senhas (cadastro, redefinição, alteração); senhas já existentes não mudam.
+
 ## Próximas etapas
 1. SMTP (adiado pelo usuário) e publicação com HTTPS e backup.
-2. Tokens em cookie HttpOnly e política de senha.
+2. Tokens em cookie HttpOnly.
 3. Se necessário: WebSocket, fila e cache.

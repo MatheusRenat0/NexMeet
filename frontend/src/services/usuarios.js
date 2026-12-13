@@ -4,6 +4,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 // Tamanho mínimo provisório: a política de senha oficial ainda não foi definida.
 export const SENHA_MINIMA = 8
+export const MSG_LETRA_E_NUMERO = 'A senha deve ter ao menos uma letra e um número.'
+export const senhaSemLetraENumero = (s) => !(/\p{L}/u.test(s) && /\d/.test(s))
 
 /**
  * Validação de UX no cliente (RF-06, RN-10). A regra oficial vem do backend (N-01).
@@ -27,6 +29,7 @@ export function validarUsuario(dados, { usuarios, idAtual = null, exigirSenha = 
   const senha = dados.senha || ''
   if (!senha) erros.senha = 'Defina uma senha temporária.'
   else if (senha.length < SENHA_MINIMA) erros.senha = `A senha deve ter ao menos ${SENHA_MINIMA} caracteres.`
+  else if (senhaSemLetraENumero(senha)) erros.senha = MSG_LETRA_E_NUMERO
 
   if (!erros.senha && dados.confirmarSenha !== senha) erros.confirmarSenha = 'As senhas não conferem.'
 

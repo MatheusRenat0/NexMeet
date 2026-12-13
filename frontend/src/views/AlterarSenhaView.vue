@@ -64,7 +64,7 @@ async function enviar() {
         <SenhaField id="atual" v-model="form.atual" label="Senha atual" :erro="erros.atual" autocomplete="current-password" />
       </div>
       <div class="lg:col-span-4">
-        <SenhaField id="nova" v-model="form.nova" label="Nova senha" :erro="erros.nova" :placeholder="`Mínimo de ${SENHA_MINIMA} caracteres`" />
+        <SenhaField id="nova" v-model="form.nova" label="Nova senha" :erro="erros.nova" :placeholder="`Mínimo de ${SENHA_MINIMA}, com letra e número`" />
       </div>
       <div class="lg:col-span-4">
         <SenhaField id="confirmar" v-model="form.confirmar" label="Confirmar nova senha" :erro="erros.confirmar" placeholder="Repita a senha" />

@@ -91,7 +91,7 @@ const rotulo = 'block text-xs font-medium text-muted mb-1.5 uppercase tracking-w
       <div class="lg:col-span-4">
         <label for="senha" :class="rotulo">Senha temporária</label>
         <div class="relative">
-          <input id="senha" v-model="form.senha" :type="tipoSenha" autocomplete="new-password" :class="[campo, 'pr-11', borda('senha')]" :placeholder="`Mínimo de ${SENHA_MINIMA} caracteres`" />
+          <input id="senha" v-model="form.senha" :type="tipoSenha" autocomplete="new-password" :class="[campo, 'pr-11', borda('senha')]" :placeholder="`Mínimo de ${SENHA_MINIMA}, com letra e número`" />
           <button
             type="button"
             class="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-fg transition-colors"

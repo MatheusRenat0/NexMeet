@@ -43,7 +43,7 @@ describe('validarUsuario', () => {
   it('rejeita senha curta', () => {
     const curta = 'a'.repeat(SENHA_MINIMA - 1)
     expect(validar({ ...valido(), senha: curta, confirmarSenha: curta }).senha).toContain(String(SENHA_MINIMA))
-    const ok = 'a'.repeat(SENHA_MINIMA)
+    const ok = 'a'.repeat(SENHA_MINIMA - 1) + '1'
     expect(validar({ ...valido(), senha: ok, confirmarSenha: ok })).toEqual({})
   })
 
